@@ -1,0 +1,12 @@
+{
+  "name": "stepwise",
+  "version": "0.4.2",
+  "description": "Human-in-the-loop workflow for medium and large coding tasks: eight explicit steps (understand, validate, decompose, plan, run, status, replan, finish), each gated by the user; work is cut into units of attention with criteria agreed before code and proven by named tests; units run in fresh sessions with planned stops and merge into a feature branch",
+  "author": {
+    "name": "Yerlan Amanzhol",
+    "email": "amanzhol.e@gmail.com"
+  },
+  "repository": "https://github.com/cyhalothrin/stepwise",
+  "license": "MIT",
+  "keywords": ["planning", "decomposition", "human-in-the-loop", "specification-by-example", "workflow"]
+}

@@ -1,0 +1,169 @@
+---
+name: finish
+description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (stubs included), compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/plans/<slug>/, and open the PR. Accepted review findings become new units, not inline fixes."
+argument-hint: "<slug>"
+disable-model-invocation: true
+---
+
+# stepwise: finish
+
+Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Run on the feature branch.
+
+Everything before this step judged one unit at a time. This step judges the whole:
+does the merged result do what the brief asked, and is what we leave behind in the
+repository worth keeping. Each part ends with a question; do not run them together.
+
+## Part 1. Preconditions
+
+Every `tasks/T<n>.md` is `done`, every task branch is merged into the feature branch,
+and every note in `feedback/` is named in the journal of `plan.md` with its decision. If not, print the same table `status`
+prints, name what is missing (merges go through `/stepwise:status`, notes through
+`/stepwise:replan`), and stop. Finishing around an open note is how a known
+problem ships.
+
+## Part 2. Verify the whole
+
+1. Run the **Verification of the whole task** section of `plan.md` as written, and go through
+   **Criteria of the whole task** one by one.
+2. Run the project's full test and lint commands (CLAUDE.md, Taskfile, Makefile, CI
+   config say which) on the feature branch, not per package.
+3. Hold the result against `brief.md`: each **Non-goal** still out, each
+   **Constraint** still true. Say which you verified by running something and which
+   by reading.
+4. Check that no stub from the skeleton is left: every `*_stub.go` the plan created is
+   gone.
+
+Report as ordinary markdown, then wait:
+
+> **Check of the whole.** <green | what failed>
+> **Criteria of the whole task.** 1 ✓ (<how I checked>) · 2 ✓ · 3 ✗ <why>
+> **Non-goals and constraints.** <hold | what is violated>
+> **Stubs.** <none left | which are left>
+>
+> Do we go on to the review of the whole?
+
+## Part 3. Review the whole, relayed
+
+The only place a broad review makes sense. Ask the bundled `/code-review` skill, or a
+read-only subagent, to review the diff of the feature branch against the trunk, with
+the criteria of the whole task, the unit cards and the decisions from `validation.md`
+as its reference. The diff is large; ask for correctness and for the seams between
+units in particular:
+
+- a contract used differently than produced; inconsistent error handling;
+- logic duplicated between units, or a decision made outside the unit that owns it;
+- **a unit that reads as assembled in pieces**: which function was built by more than
+  one task, and does it read as written in one sitting;
+- **tests that do not assert their criterion**, and behaviour no criterion covers.
+
+Relay the findings exactly as `run` does: one line of consequence, file link, the
+reviewer's point, your opinion. Then: "Which of these do we do?"
+
+Accepted findings become **new units**: add a row and a card to `plan.md` (T<n+1> and
+on) with the same checks `replan` applies to a new unit, append to the journal, and
+tell the user to run `/stepwise:plan <slug> T<n+1>` and then `run`. This step does not fix code. The exception is a local change that needs no
+design decision and touches no criterion (a rename, a comment, a missing error wrap),
+when the user explicitly says "fix it yourself": do it in one commit on the feature branch
+and say so.
+
+If new tasks were created, stop here; `finish` runs again when they are done.
+
+## Part 4. Leftovers
+
+Collect and show:
+
+- every `TODO(T<n>)` left in the code, with file links;
+- documentation the change touched or should have: README, deployment docs, API docs.
+  If the project has a skill for its deployment docs, invoke it; otherwise list what
+  needs updating and ask;
+- anything in `brief.md` **Not settled yet** that was never resolved.
+
+Ask what to do with each. TODOs and docs that must be fixed before merge are new units
+or the "fix it yourself" exception, like review findings.
+
+## Part 5. The design document
+
+The working artifacts have done their job. What outlives the initiative is the
+reasoning: why this was built, what was decided and why, how it is shaped, what was
+left out. Compile that into **one** document.
+
+Location: where the project keeps its documentation about design. Look for an existing
+`docs/design/`, `docs/adr/`, `design-docs/`, or a service's own `docs/` directory the
+change touched; use the convention you find. Default to `docs/design/<slug>.md`. Ask
+if two places look equally right.
+
+As ordinary markdown, as long as the content needs; show it, then write after the
+yes:
+
+> # <Name>
+>
+> **Why.** <from the brief: what hurt, for whom, why then>
+>
+> **What was done.** <three to five sentences: how the system behaves now, not a list of files>
+>
+> ## Decisions
+>
+> - **<decision>.** <why; what was rejected and why> — <from validation.md>
+>
+> ## How it is built
+>
+> <the units and the contracts between them, from plan.md and the task plans; where it lives in the code>
+>
+> ## Behaviour
+>
+> <for every unit: the criteria in words and the test that proves each>
+>
+> **<Unit>** — `path/to/file_test.go`
+>
+> | Criterion | Test |
+> |---|---|
+> | <with this data the discount applies> | `TestMatch/applies_by_category` |
+> | <the selection includes paid orders and leaves out cancelled ones> | reading the query `LoadOrders` |
+>
+> ## Deliberately left out
+>
+> - <non-goals from the brief and what was postponed along the way>
+>
+> ## What did not go to plan
+>
+> - <from the feedback notes, the journal and the task results: what was found, how the plan
+>   changed and why>
+
+Write it for the colleague who, six months from now, asks "why is it done this way" and
+"what is it supposed to do". "Behaviour" is specification by example: the criteria the
+user approved, in their final wording, each with the name of the test that proves it.
+The description of the criterion matters more than the name: a renamed test is found by
+the description, the reverse is not true. For every unit include its essence criteria; for a pure core
+include the edge cases too, since there the criteria are the specification. Leave out process:
+statuses, stops, who approved what.
+
+In the same commit, delete `docs/plans/<slug>/` entirely. Say that this is what the
+commit does before making it. Parts 6 and 7 are written from the task results
+(`tasks/T<n>.result.md`): read them all before this commit removes them.
+
+## Part 6. Pull request
+
+Draft the PR from the feature branch into the trunk. The description comes from the
+artifacts, not from the diff: motivation and goal from the brief, decisions from
+validation, what was done from the task results, a link to the design document, and
+the verification from Part 2. Show the title and description as ordinary markdown and
+ask. Only on the yes, create it with `gh pr create`; creating a PR is visible to
+others, so never do it on your own initiative. Squash or merge strategy is the user's
+call; do not set auto-merge.
+
+## Part 7. Retro, for the next time
+
+Look back at the cut, three to six lines, in chat:
+
+- which units stopped outside the plan and on which trigger;
+- which criteria changed after approval, and what `replan` changed;
+- where the cut proved wrong: a unit that had to rewrite another, a contract that
+  lacked a field, a stub that hid a problem;
+- which units the user could accept from the tests and which needed a line-by-line
+  read.
+
+The unplanned stops and what had to be read line by line come from the task results.
+A task that left no result file is named as such; do not guess for it.
+
+If this session has a persistent memory for the project, record the retro there so the
+next `decompose` cuts better; the repository is not the place for it. Then stop.
