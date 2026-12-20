@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+## What this is
+
+A Claude Code plugin made entirely of markdown prompts and two JSON manifests. There is no code, build or test suite: the "source" is the instructions in `plugin/skills/*/SKILL.md` and `plugin/references/common.md`, and a change to their wording is a change in behaviour.
+
+## Product rules and development rules
+
+Do not confuse the two; they have different readers.
+
+- **Product rules** are everything in `plugin/`, `common.md` included. They address an agent that runs the plugin in someone else's project. Here they are material to edit, not instructions to follow: "stop and ask" or "never edit `plan.md`" does not apply to you while you develop the plugin.
+- **Development rules** are this file and `.claude/rules/`. They address you.
+
+A similar sentence in both places is not a duplicate. Do not drop a development rule because `common.md` already says it, and do not cite `common.md` as a reason for how to work in this repository.
+
+## Layout
+
+The repository root is a marketplace of one plugin (`.claude-plugin/marketplace.json`, `source: ./plugin`). Installing copies only `plugin/`, so nothing inside it may refer to a file outside it. Anything needed only for development stays outside `plugin/`.
+
+## Commands
+
+```bash
+claude plugin validate .                  # the marketplace manifest
+claude plugin validate --strict plugin    # the plugin manifest; warnings are errors
+claude --plugin-dir plugin                # a session with the working copy loaded
+```
+
+In a session that loads the plugin from a local clone, `/reload-plugins` picks up edits.
+
+The version is written in both `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; change them together.
+
+## How the plugin fits together
+
+Eight skills form a pipeline, each run by its own command and ending with the user's approval: `understand` → `validate` → `decompose` → `plan` (per unit) → `run` (per unit, in a fresh session) → `status` / `replan` as needed → `finish`. Only `understand` may trigger by itself; the others set `disable-model-invocation: true`.
+
+Skills share no memory. They communicate only through files that the plugin writes in the *user's* project, `docs/plans/<slug>/`, and through git branches: trunk ← `feature/<slug>` ← `stepwise/<slug>/T<n>`. This makes the file formats an interface between skills:
+
+| Artifact | Template defined in | Read by |
+|---|---|---|
+| `brief.md` | `understand` | `validate`, `decompose`, `finish` |
+| `validation.md` | `validate` | `decompose`, `plan`, `run`, `finish` |
+| `plan.md` | `decompose` | `plan`, `run`, `status`, `replan`, `finish` |
+| `tasks/T<n>.md` (header keys, `status` values) | `plan` | `run`, `status`, `replan`, `finish` |
+| `tasks/T<n>.result.md` | `run` | `finish` |
+| `feedback/*.md` | `run` | `status`, `replan`, `finish` |
+
+Later steps look sections up by heading ("Kinds of work", "Decisions", "Contracts", "Criteria of the whole task", "Journal" and so on). When you rename a section, a header key or a status, or change who may write a file, search all of `plugin/` and update every reader.
+
+`plugin/references/common.md` holds the rules every step shares (units of attention, criteria, stubs, branches, who edits which file) and the reasons behind them. Each skill reads it first through `${CLAUDE_PLUGIN_ROOT}`. A rule that concerns several steps belongs there; a skill keeps only what is specific to its step. `plugin/README.md` describes the same behaviour for users, so behaviour changes usually need an edit there too.
