@@ -37,6 +37,10 @@ A commit that changes the plugin's behaviour adds or updates an entry in the sam
 
 The history is public: describe the failure in general terms, with no names, figures or quotes from real runs.
 
+## Proposing a change
+
+A change to the plugin's text cannot be judged from a description of its outcome. For every change name the file and the place, quote what the rule says now, say what it led to, and give the replacement. Ask for approval after that, not before.
+
 ## How the plugin fits together
 
 Eight skills form a pipeline, each run by its own command and ending with the user's approval: `understand` → `validate` → `decompose` → `plan` (per unit) → `run` (per unit, in a fresh session) → `status` / `replan` as needed → `finish`. Only `understand` may trigger by itself; the others set `disable-model-invocation: true`.
