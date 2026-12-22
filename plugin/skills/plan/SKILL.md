@@ -375,6 +375,10 @@ Ask for exactly five checks:
    expected result. Every difference from the card is named under "Departures from the
    card".
 
+What `validation.md`, a root decision, the card or "Contracts" of `plan.md` already
+settles, and the draft only follows, is not a finding under checks 1, 2 and 5. Where
+the draft narrows it, extends it or contradicts it, it is.
+
 A finding is the number of the check, the place in the draft, and the evidence: the
 line of code, the line of the other document, the essence criterion. Without evidence
 it is not a finding; tell the agent to report nothing rather than guess. It does not
@@ -383,8 +387,16 @@ asked for more finds more, in sound text too.
 
 Act on the findings once:
 
-- **A wrong fact, a mismatched contract, a gap in coverage** (checks 3, 4, 5): look at
-  the evidence yourself and correct the draft. These have one right answer.
+- **A wrong fact, a gap in coverage** (checks 3 and 5): look at the evidence yourself
+  and correct the draft. These have one right answer.
+- **A mismatched contract** (check 4): look at the evidence yourself. Correct the draft
+  when `plan.md` settles the point and the draft is what is wrong, or when the draft
+  only misquotes the neighbour's plan. When the neighbour's plan would have to change,
+  or either side could, do not fit the draft to the neighbour: put the mismatch under
+  "Questions" with your recommendation. Do not edit the neighbour's plan here. When the
+  user's answer changes it, write a note that names that unit in
+  `docs/plans/<slug>/feedback/`, in the format `run` uses, commit it together with this
+  plan, and point to `/stepwise:replan`.
 - **A choice** (checks 1 and 2): do not settle it. Move it to where the user sees it:
   the edge case into "Criteria" of the part for approval, the item into "Decisions".
 - **A finding you do not agree with**: leave the draft as it is and say so in the line

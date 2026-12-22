@@ -79,10 +79,13 @@ Before you see a plan, an agent with a fresh context checks the draft once, from
 files alone: that every edge case follows from an essence criterion, that no decision
 hides among the implementation notes, that every fact about the code is true at the
 line it names, that the contracts match `plan.md` and the neighbouring plans, and that
-every essence criterion has a test. The planner corrects wrong facts, mismatched names
-and missing rows itself; anything that is a choice is moved into the part you approve.
-You get one line with the counts. It does not judge style or propose another design,
-and it is not run again on the corrected draft.
+every essence criterion has a test. What was already agreed in an earlier step, and the
+plan only follows, is not reported again. The planner corrects wrong facts and missing
+rows itself, and a contract when it is plainly the draft that is wrong.
+Anything that is a choice is moved into the part you approve. A mismatch that may have
+to be fixed in a neighbouring plan becomes a question to you, and a change to that plan
+goes through `replan`. You get one line with the counts. The agent does not judge style
+or propose another design, and it is not run again on the corrected draft.
 
 Before it cuts, `decompose` shows the **root decisions** on their own and asks about
 them first: what is stored, what crosses the service boundary, money rules, algorithms

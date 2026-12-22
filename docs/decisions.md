@@ -226,11 +226,12 @@ A finding is a check number, a place and the evidence. Without evidence it is no
 finding. The agent does not judge style, names, or whether another design would be
 better.
 
-The planner fixes wrong facts, contract mismatches and coverage gaps itself. Choices
-and hidden decisions go into the part the user approves. There is one pass. The user
-sees one line with the counts. A finding the planner does not agree with is left as it
-is and named in that line. When no subagent is available, the line says that the plan
-was not checked; the planner does not check its own draft in its place.
+The planner fixes wrong facts, contract mismatches and coverage gaps itself (for
+contract mismatches D14 narrows this). Choices and hidden decisions go into the part
+the user approves. There is one pass. The user sees one line with the counts. A finding
+the planner does not agree with is left as it is and named in that line. When no
+subagent is available, the line says that the plan was not checked; the planner does
+not check its own draft in its place.
 
 **Replaces.** Nothing.
 
@@ -311,3 +312,32 @@ or what the project's architecture skill says.
 
 **Cost.** A layout mistake in generated code is caught by the project's own rules or in
 review, not by the plugin.
+
+## D14. A contract mismatch is corrected in the draft only when the draft is wrong
+
+accepted · in the plugin after 0.5.0 · recorded 2026-12-22
+
+**Decision.** This narrows D10 in two places.
+
+- The planner corrects a mismatched contract itself only when `plan.md` settles the
+  point and the draft is what is wrong, or when the draft only misquotes the
+  neighbour's plan. When the neighbour's plan would have to change, or either side
+  could, the mismatch goes under "Questions" with a recommendation. A change to the
+  neighbour's plan goes through a note and `replan`; `plan` does not edit it.
+- What `validation.md`, a root decision, the card or the Contracts of `plan.md` already
+  settles, and the draft only follows, is not a finding under checks 1, 2 and 5. A place
+  where the draft narrows, extends or contradicts it still is.
+
+**Replaces.** The rule of D10 that the planner fixes every contract mismatch in its own
+draft.
+
+**Why.** The checking agent was tried on task plans of a finished run, in the state they
+had before their known errors were corrected. It found most of those errors, but some
+contract mismatches had no single right answer: in one the neighbour's plan was wrong,
+in another both plans could change and the choice decided what is stored. Fitting the
+draft to the neighbour would have settled these without the user. The agent also
+reported choices that were already agreed upstream, and moving them into the part for
+approval would have asked the user about them twice.
+
+**Cost.** Sometimes one more question before a plan is approved. The agent may take
+something for settled that the draft in fact changed slightly.
