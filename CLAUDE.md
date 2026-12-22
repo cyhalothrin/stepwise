@@ -31,9 +31,9 @@ The version is written in both `plugin/.claude-plugin/plugin.json` and `.claude-
 
 ## Decision history
 
-`docs/decisions.md` records every change in how the plugin behaves: what was decided, what it replaced, why, and what it costs. `.claude/rules/design-decisions.md` lists only what holds now and cites the entry numbers.
+`docs/decisions.md` records every change in how the plugin behaves: what was decided, what it replaced, why, and what it costs. `.claude/rules/design-decisions.md` repeats only the decisions that are an absence, something the plugin deliberately does not do: an absence is not visible in the plugin's text and is easy to undo by accident.
 
-A commit that changes the plugin's behaviour adds or updates an entry in the same commit, and updates the list of current decisions when it changes. A rewording that leaves behaviour as it was needs no entry. A decision that is replaced keeps its entry and gets the status `superseded by D<n>`.
+A commit that changes the plugin's behaviour adds or updates an entry in the same commit. It touches `.claude/rules/design-decisions.md` only when the decision is such an absence; a decision that adds something to the plugin is written in the skills and in the history, and not a third time. A rewording that leaves behaviour as it was needs no entry. A decision that is replaced keeps its entry and gets the status `superseded by D<n>`.
 
 The history is public: describe the failure in general terms, with no names, figures or quotes from real runs.
 

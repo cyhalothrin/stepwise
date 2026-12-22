@@ -1,8 +1,9 @@
 # Decision history
 
 Every change in how the plugin behaves is recorded here with the reason for it.
-`.claude/rules/design-decisions.md` is the short list of what holds now; this file says
-how it got there.
+`.claude/rules/design-decisions.md` repeats only the decisions that are an absence,
+something the plugin deliberately does not do. Everything else is here and in the
+skills.
 
 Entries are numbered in the order they were recorded and are never deleted. A decision
 that no longer holds keeps its entry and its status changes.
