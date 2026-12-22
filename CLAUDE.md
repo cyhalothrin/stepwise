@@ -29,6 +29,14 @@ In a session that loads the plugin from a local clone, `/reload-plugins` picks u
 
 The version is written in both `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; change them together.
 
+## Decision history
+
+`docs/decisions.md` records every change in how the plugin behaves: what was decided, what it replaced, why, and what it costs. `.claude/rules/design-decisions.md` lists only what holds now and cites the entry numbers.
+
+A commit that changes the plugin's behaviour adds or updates an entry in the same commit, and updates the list of current decisions when it changes. A rewording that leaves behaviour as it was needs no entry. A decision that is replaced keeps its entry and gets the status `superseded by D<n>`.
+
+The history is public: describe the failure in general terms, with no names, figures or quotes from real runs.
+
 ## How the plugin fits together
 
 Eight skills form a pipeline, each run by its own command and ending with the user's approval: `understand` → `validate` → `decompose` → `plan` (per unit) → `run` (per unit, in a fresh session) → `status` / `replan` as needed → `finish`. Only `understand` may trigger by itself; the others set `disable-model-invocation: true`.

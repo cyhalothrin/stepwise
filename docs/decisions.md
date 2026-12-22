@@ -1,0 +1,291 @@
+# Decision history
+
+Every change in how the plugin behaves is recorded here with the reason for it.
+`.claude/rules/design-decisions.md` is the short list of what holds now; this file says
+how it got there.
+
+Entries are numbered in the order they were recorded and are never deleted. A decision
+that no longer holds keeps its entry and its status changes.
+
+The line under each title gives the status, where the decision is in the plugin, and
+the date it was recorded.
+
+- `accepted`: agreed with the maintainer.
+- `proposed`: written down, not agreed yet. It may be dropped.
+- `superseded by D<n>`: replaced by a later entry.
+- `dropped`: turned down or removed, with nothing in its place.
+
+The repository is public. A reason describes the failure in general terms: it has no
+names of projects, tasks, tables or functions, no figures and no quotes from real runs.
+
+## D1. No reviewer → coder loop
+
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+
+**Decision.** Review findings go to the user, who picks what to fix. No step sends a
+reviewer's findings back to a worker by itself.
+
+**Replaces.** Nothing.
+
+**Why.** A reviewer told to find gaps finds some in sound code, and chasing them
+produces hacks.
+
+**Cost.** The user reads every finding.
+
+## D2. No line counts
+
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+
+**Decision.** No step uses a number of lines as a limit, a target or an estimate.
+
+**Replaces.** A line cap in an early version.
+
+**Why.** The cap made the planner cut one algorithm into two tasks.
+
+**Cost.** Nothing bounds the size of a unit or of a plan except the rules about what a
+unit is and which sections a document has.
+
+## D3. No automatic advance to the next step
+
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+
+**Decision.** Every step ends with a question to the user, and the user types the
+command for the next step.
+
+**Replaces.** Nothing.
+
+**Why.** A wrong direction then costs one message instead of a finished step built on
+it.
+
+**Cost.** One command and one approval per step and per unit, with the same weight for
+a risky unit and a trivial one.
+
+## D4. Workers never edit `plan.md`
+
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+
+**Decision.** A worker changes the status in its own `tasks/T<n>.md`, writes its own
+`tasks/T<n>.result.md` and adds files under `feedback/`. It does not touch `plan.md`.
+
+**Replaces.** Nothing.
+
+**Why.** Units run in parallel on separate branches, and a file edited by all of them
+would conflict at every merge.
+
+**Cost.** What a worker learns reaches the plan only through a note and `replan`.
+
+## D5. Approved criteria change only through `replan`
+
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+
+**Decision.** A worker who thinks an approved criterion is wrong stops and asks. The
+criterion changes in `replan`, with the user's answer.
+
+**Replaces.** Nothing.
+
+**Why.** A worker who could adjust criteria would fit the expectations to the code.
+
+**Cost.** A wrong criterion stops the unit until the user answers.
+
+## D6. Root decisions are shown before the cut
+
+accepted · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** `decompose` begins by finding the root decisions of the task and shows
+them in a short message of their own, with its own approval, before it proposes any
+unit.
+
+A decision is a root decision when changing it would change two or more units, change
+another service, or cannot be undone. The places to look: anything that is stored,
+anything that crosses the service boundary, money rules and formulas, algorithms whose
+cost grows with the data, irreversible steps.
+
+Each one is shown concretely: a table sketch with its key, a formula, a list of fields.
+It comes with one example on data, the simpler option that was considered, and where
+the decision came from. An algorithm also comes with the production volume, which the
+user is asked for when it is not known.
+
+Root decisions are a section of `plan.md` and change only through `replan`. Unit plans
+refer to them and do not restate them. Units that own a root decision are planned
+first. A planner who finds a new root decision while planning a unit stops and writes a
+note.
+
+**Replaces.** It narrows the rule that `decompose` treats every unit as a closed box.
+Along the root decisions it now reads the code in depth.
+
+**Why.** The data model of a task first appeared inside the plan of a late unit, after
+the earlier units had been planned around a different assumption. The user expected to
+see the model before any unit was planned and would have caught the problem there.
+
+**Cost.** One more approval in `decompose`, and `decompose` reads more code. A root
+decision can still turn out wrong later; that is a `replan`.
+
+## D7. Essence criteria are the user's, edge cases are the planner's
+
+proposed · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** Essence criteria come from the unit card and belong to the user. The
+planner adds edge cases. The worker changes neither. An edge case that does not follow
+from an essence criterion is shown to the user as a choice the planner made, together
+with the alternative.
+
+**Replaces.** It rewords "expectations come from the user" in the shared rules. That
+sentence is true of essence criteria only.
+
+**Why.** Most rows of a criteria table were written by the planner. The user approved
+them in bulk and could not tell which rows carried a choice.
+
+**Cost.** The planner has to sort every edge case, and a wrongly sorted one hides a
+choice. D10 checks for this.
+
+## D8. A task plan has two parts, and the user approves the first
+
+proposed · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** `tasks/T<n>.md` has two parts in one file.
+
+- "For approval": Decisions, Data, Load, Criteria (the essence criteria by reference
+  and the planner's choices among edge cases), Departures from the card, Questions.
+- "For the worker": Design, Files, Details, Implementation notes, Contracts, Acceptance
+  criteria, Stops, Verification, Boundaries.
+
+Chat shows the first part and a link to the file. Nothing is removed from the file, and
+the user can read the second part at any time.
+
+**Replaces.** Showing the whole plan in chat for approval.
+
+**Why.** One document served two readers: the user who approves and the worker who
+needs complete instructions. It grew to the size the worker needs. The user's remarks
+fell on a few kinds of content (decisions, data definitions, criteria, contracts), and
+the costliest corrections still came after approval.
+
+**Cost.** The second part is approved unread, on trust in D9 and D10. This shortens
+what the user reads by the choice of sections and sets no number, so D2 stands.
+
+## D9. Four questions separate a decision from an implementation note
+
+proposed · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** An item of a task plan is a decision when changing it would change any of
+these:
+
+1. the result that a user or another service sees;
+2. what is stored or sent;
+3. the contract between units, or the unit card;
+4. the load in production.
+
+One yes puts the item under Decisions, in the part the user approves. Four noes put it
+under Implementation notes, in the worker's part. When the planner is unsure, it is a
+decision. An item that only restates a decision of `validation.md` or the unit card
+becomes a reference to it.
+
+**Replaces.** Nothing. The Decisions section had no rule for what belongs in it.
+
+**Why.** Decisions lists mixed the few items the user had to weigh with local
+implementation choices and with restated upstream decisions, so the few were hard to
+find.
+
+**Cost.** The sorting is the planner's judgment, and a wrong answer hides a decision
+from the user. D10 checks for this.
+
+## D10. A fresh-context check before the plan is shown
+
+accepted · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** Before the user sees a task plan, the planner gives the draft to an agent
+with a fresh context. The agent gets the unit card, the Contracts of `plan.md`, the
+Decisions and Facts of `validation.md`, the draft, the plans of neighbouring units and
+the code. It does not get the planner's conversation.
+
+It checks five things:
+
+1. Every edge case follows from an essence criterion: it does not contradict one,
+   narrow one, or belong to none.
+2. No decision by the four questions of D9 sits among the implementation notes.
+3. Every fact about the code names a file and a line and is true there. A fact taken
+   from a mock-up, a neighbour's plan or an unverified line of `validation.md` does not
+   count.
+4. Contracts match `plan.md` and the plans of neighbouring units.
+5. Every essence criterion has a row with a test and an expected result, and every
+   departure from the card is named.
+
+A finding is a check number, a place and the evidence. Without evidence it is not a
+finding. The agent does not judge style, names, or whether another design would be
+better.
+
+The planner fixes wrong facts, contract mismatches and coverage gaps itself. Choices
+and hidden decisions go into the part the user approves. There is one pass. The user
+sees one line with the counts.
+
+**Replaces.** Nothing.
+
+**Why.** Plans stated facts about the code that came from a mock-up or from another
+plan and were not true, and contract fields differed between the plans of neighbouring
+units. The user was the only check and caught these only by reading everything. With D8
+the user no longer reads the worker's part, so something else has to.
+
+**Cost.** One subagent per plan, and a wait before each plan is shown. One pass and no
+unasked fix of a choice keep this inside D1.
+
+## D11. A plan draft is on disk before the approval and committed after it
+
+accepted · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** `plan` writes `tasks/T<n>.md` before it asks for approval. The commit
+happens after the yes.
+
+**Replaces.** Writing the file only after the yes.
+
+**Why.** Until the yes the plan existed only in chat. It could not be opened in an
+editor, linked from a message or handed to the checking agent of D10, and a long
+session could lose it.
+
+**Cost.** An unapproved draft stays in the working tree when a session is dropped
+before the yes.
+
+## D12. Remarks are stored in the repository, through a gate
+
+accepted · planned for 0.5.0 · recorded 2026-12-21
+
+**Decision.** A remark that should outlive the run is written into `.claude/rules` of
+the user's project, not into session memory. `finish` and `replan` collect them.
+
+Each remark is shown with its text, its file and its scope, and is written only after a
+yes, separately for each. The default scope is narrow: the part of the repository whose
+files raised the remark. The user may widen it at the gate.
+
+There are three kinds:
+
+- about the project's code: into the project's own rules;
+- about how the plugin should work in this project: into a rules file of the plugin,
+  which every step reads explicitly;
+- about the plugin itself: into a separate file, and only with the user's permission.
+
+**Replaces.** The rule in `finish` that the retrospective goes to memory and that "the
+repository is not the place for it".
+
+**Why.** A run left nothing behind: the plan directory is deleted, and memory belongs to
+one machine. The same remark had to be made again in the next task. The scope is narrow
+by default because in a monorepo the rules of one service can contradict the rules of
+another.
+
+**Cost.** One question per remark. Steps have to read the plugin's rules file
+explicitly, because a path-scoped rule is not loaded when a file is read through the
+shell.
+
+## D13. The plugin does not own code architecture
+
+accepted · holds now, a rule for development · recorded 2026-12-21
+
+**Decision.** Layout, naming and layering come from the existing code or from another
+skill or plugin that the project uses for architecture. The plugin adds no checks of
+its own for them.
+
+**Replaces.** Nothing.
+
+**Why.** A proposal to have the plugin watch package layout in the first skeleton code
+was turned down. That is not this plugin's job: it follows what the code already has,
+or what the project's architecture skill says.
+
+**Cost.** A layout mistake in generated code is caught by the project's own rules or in
+review, not by the plugin.
