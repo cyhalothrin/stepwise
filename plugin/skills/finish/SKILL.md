@@ -106,6 +106,8 @@ yes:
 > - **<decision>.** <why; what was rejected and why> — <from validation.md>
 > - **<root decision>.** <its final concrete form: the table with its key, the formula;
 >   the simpler option that was rejected and why> — <from "Root decisions" in plan.md>
+> - **<decision of one unit>.** <why; the simpler option that was rejected> — <from
+>   "Decisions" in tasks/T<n>.md>
 >
 > ## How it is built
 >

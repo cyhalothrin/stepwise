@@ -68,6 +68,13 @@ the complete instruction: design, files, details, the full criteria table, stops
 stays in the file behind a link; nothing is dropped from it, and you can read it
 whenever you want to.
 
+Four questions decide where a choice of the planner goes. Would changing it change the
+result that a user or another service sees, what is stored or sent, a contract between
+units, or the load in production? One "yes" makes it a decision, and you see it. Four
+"no" make it an implementation note for the worker. When the planner is not sure, it is
+a decision. A decision that was already made in `validation.md` or among the root
+decisions is not repeated, only referred to.
+
 Before it cuts, `decompose` shows the **root decisions** on their own and asks about
 them first: what is stored, what crosses the service boundary, money rules, algorithms
 whose cost grows with the data, steps that cannot be undone. These are the decisions

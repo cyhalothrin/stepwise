@@ -14,7 +14,8 @@ These are the plugin's current design decisions, not invariants. Each was introd
 - **D5. Approved criteria change only through `replan`.** A worker who could adjust them would fit the expectations to the code.
 - **D6. Root decisions are shown before the cut.** `decompose` first shows what is stored, what crosses the service boundary, money rules, algorithms on growing data and irreversible steps, each as the thing itself, with a gate of its own. A data model once surfaced in the plan of a late unit, after the earlier units were planned around another assumption.
 - **D8. A task plan has two parts, and the user approves the first.** "For approval" (decisions, data, load, departures from the card, questions) is shown in chat; "For the worker" stays in the file behind a link. One text for both readers grew to the size the worker needs, and the user's choices drowned in it.
+- **D9. Four questions separate a decision from an implementation note.** Would changing the choice change the result seen from outside, what is stored or sent, a contract or the card, or the load in production? One yes: the user sees it. Unsure: the user sees it. Decisions lists mixed the few items to weigh with local choices and restated upstream decisions.
 - **D11. A plan draft is on disk before the approval and committed after it.** The status `draft` marks it; `run` does not start from one. A plan that lived only in chat could not be opened or linked, and a long session could lose it.
 - **D13. The plugin does not own code architecture.** Layout, naming and layering come from the existing code or from the project's architecture skill. A proposal to have the plugin check them was turned down as not its job.
 
-D7, D9, D10 and D12 are recorded in the history and are not in the plugin yet. Each joins this list in the commit that implements it.
+D7, D10 and D12 are recorded in the history and are not in the plugin yet. Each joins this list in the commit that implements it.

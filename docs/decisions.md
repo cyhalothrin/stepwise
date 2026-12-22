@@ -170,7 +170,7 @@ what the user reads by the choice of sections and sets no number, so D2 stands.
 
 ## D9. Four questions separate a decision from an implementation note
 
-proposed · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** An item of a task plan is a decision when changing it would change any of
 these:
@@ -182,8 +182,9 @@ these:
 
 One yes puts the item under Decisions, in the part the user approves. Four noes put it
 under Implementation notes, in the worker's part. When the planner is unsure, it is a
-decision. An item that only restates a decision of `validation.md` or the unit card
-becomes a reference to it.
+decision. An item that only restates a decision of `validation.md`, a root decision or
+the unit card becomes a reference to it. The design document that `finish` writes takes
+its decisions from the task plans too.
 
 **Replaces.** Nothing. The Decisions section had no rule for what belongs in it.
 

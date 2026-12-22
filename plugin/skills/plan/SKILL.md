@@ -105,8 +105,9 @@ them.
 
 What goes into the part for approval:
 
-- **Decisions.** What the user has to weigh: each with its reason, the simpler option
-  that was considered, and where it comes from.
+- **Decisions.** Every choice that passes the test of "Decision or implementation
+  note" below: each with its reason, the simpler option that was considered, and where
+  it comes from.
 - **Data.** Only when the unit stores or sends data: the tables with their keys and
   fields, or the message; what is kept, where each field comes from, what is
   deliberately left out. The unit that owns a root decision gives its exact definition
@@ -126,6 +127,32 @@ What goes into the part for approval:
 
 "Decisions", "Departures from the card" and "Questions" are always there, with "none"
 when there is nothing to say. "Data" and "Load" are left out when they do not apply.
+
+## Decision or implementation note
+
+Every choice you make while planning goes into the file. One test says into which
+part. Would changing the choice change any of these?
+
+1. The result that a user or another service sees.
+2. What is stored or sent.
+3. The contract between units, or the unit's card.
+4. The load in production.
+
+- **One yes: a decision.** It goes under "Decisions", in the part the user approves.
+- **Four noes: an implementation note.** How a function is divided, which helper is
+  reused, an order of steps that does not change the outcome. It goes under
+  "Implementation notes", in the worker's part.
+- **Not sure: a decision.** A choice that was shown without need costs the user one
+  line. A decision hidden among the notes costs a rework after the unit is built.
+
+Do not restate what was decided upstream. A decision of `validation.md`, a root
+decision or a line of the unit's card that the plan simply follows is a reference, all
+of them in one line: "Builds on validation decisions 2 and 5, R1". It becomes an item
+of its own only when the plan narrows it, extends it, or applies it where its text
+does not settle the case; then the item says what the plan added.
+
+The test sorts, it does not trim. Nothing is removed from the file to make the first
+part look short, and nothing is added to it to make it look thorough.
 
 ## How to show it
 
@@ -168,6 +195,8 @@ base: feature/order-discounts
 ## For approval
 
 ### Decisions
+
+Builds on: <validation decisions 2 and 5, R1 | nothing upstream>.
 
 - <decision> — <why>. Simpler option: <what it is and why it is not enough>.
   Source: <the user's words | validation decision N | my proposal>
@@ -214,7 +243,8 @@ criteria" below.
 
 ### Implementation notes
 
-- <a choice of implementation the worker should follow, and why>
+- <a choice whose change would alter neither the result, nor the data, nor a contract,
+  nor the load> — <why this way>
 
 ### Contracts
 
