@@ -10,9 +10,9 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `plan.md` and
 `validation.md` in `docs/plans/<slug>/`. `$ARGUMENTS` names the task; with no task,
 take the first one that has no `tasks/T<n>.md` or whose file says
-`status: needs_replan` or `status: draft`, and say so. "First" is in the order of planning (common.md,
-"Root decisions"): the skeleton, then the units that own a root decision, then the
-rest as the table lists them. A `needs_replan` file is rewritten from the current
+`status: needs_replan` or `status: draft`, and say so. "First" is in the order of
+planning (common.md, "Root decisions"): the skeleton, then the units that own a root
+decision, then the rest as the table lists them. A `needs_replan` file is rewritten from the current
 `plan.md`, not patched. So is a `draft` that a session left behind when it ended
 before the approval: nobody approved it, and the code may have moved since.
 

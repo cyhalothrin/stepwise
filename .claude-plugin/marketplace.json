@@ -10,7 +10,7 @@
     {
       "name": "stepwise",
       "description": "Human-in-the-loop workflow for medium and large tasks: understand, validate, decompose, plan, run, status, replan, finish. Work is cut into units of attention with criteria agreed before code and proven by named tests; each unit runs in a fresh session with planned stops and merges into a feature branch.",
-      "version": "0.4.2",
+      "version": "0.5.0",
       "source": "./plugin",
       "category": "workflow",
       "keywords": [
