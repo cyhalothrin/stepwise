@@ -26,7 +26,10 @@ Four mechanisms fight that.
 
 There is deliberately **no reviewer → coder fix loop**. Review findings go to the user,
 who decides. A reviewer told to find gaps will find some in sound code, and chasing
-them is where the hacks come from.
+them is where the hacks come from. The check of a task plan before it is shown (see
+`plan`) stays inside this rule: it runs once, the planner corrects only what has one
+right answer (a wrong fact, a mismatched name, a missing row), and every choice goes
+to the user.
 
 There is deliberately **no line budget** either, anywhere. An earlier version capped
 the lines of logic per task. The cap made the planner cut one algorithm into two tasks

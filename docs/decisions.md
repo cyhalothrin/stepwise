@@ -202,7 +202,7 @@ from the user. D10 checks for this.
 
 ## D10. A fresh-context check before the plan is shown
 
-accepted · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** Before the user sees a task plan, the planner gives the draft to an agent
 with a fresh context. The agent gets the unit card, the Contracts of `plan.md`, the
@@ -227,7 +227,9 @@ better.
 
 The planner fixes wrong facts, contract mismatches and coverage gaps itself. Choices
 and hidden decisions go into the part the user approves. There is one pass. The user
-sees one line with the counts.
+sees one line with the counts. A finding the planner does not agree with is left as it
+is and named in that line. When no subagent is available, the line says that the plan
+was not checked; the planner does not check its own draft in its place.
 
 **Replaces.** Nothing.
 

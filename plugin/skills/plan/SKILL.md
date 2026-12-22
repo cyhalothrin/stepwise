@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Fourth step of the stepwise workflow: write the plan for one unit from plan.md. Reads the code in depth, decides how the unit is built inside (its parts), writes the full acceptance criteria grouped by part with the name of the test that proves each, and fixes the planned stops between parts. The file has a short part for the user's approval (decisions, data, load, departures from the card, questions) and a complete part for the worker; chat shows the first. If the unit proves too large it offers stops or a split along a seam that is now visible. One unit per call: written to disk as a draft, shown as rendered markdown, committed after the approval."
+description: "Fourth step of the stepwise workflow: write the plan for one unit from plan.md. Reads the code in depth, decides how the unit is built inside (its parts), writes the full acceptance criteria grouped by part with the name of the test that proves each, and fixes the planned stops between parts. The file has a short part for the user's approval (decisions, data, load, departures from the card, questions) and a complete part for the worker; chat shows the first. If the unit proves too large it offers stops or a split along a seam that is now visible. One unit per call: written to disk as a draft, checked once by a fresh-context agent, shown as rendered markdown, committed after the approval."
 argument-hint: "[slug] T<n>"
 disable-model-invocation: true
 ---
@@ -157,18 +157,20 @@ part look short, and nothing is added to it to make it look thorough.
 
 ## How to show it
 
-Write the plan to `docs/plans/<slug>/tasks/T<n>.md` first, with `status: draft`, and
-then show it. A plan that exists only in chat cannot be opened in an editor or linked
-from a message, and a long session can lose it. Do not commit the draft. On a
-correction, change the file and show the changed sections again.
+Write the plan to `docs/plans/<slug>/tasks/T<n>.md` first, with `status: draft`, have
+it checked ("Check before showing" below), and then show it. A plan that exists only
+in chat cannot be opened in an editor, linked from a message or handed to a checker,
+and a long session can lose it. Do not commit the draft. On a correction, change the
+file and show the changed sections again.
 
 In chat show, in this order:
 
 1. the title, and under it the facts of the header in one line ("branch …, from …");
    the header block itself is for tools and goes only into the file;
-2. **Why**;
-3. the part "For approval", whole;
-4. one line about the worker's part with a link to the file: "For the worker: 3 parts,
+2. the line about the check;
+3. **Why**;
+4. the part "For approval", whole;
+5. one line about the worker's part with a link to the file: "For the worker: 3 parts,
    2 stops, the criteria table — [tasks/T2.md](docs/plans/<slug>/tasks/T2.md)".
 
 Render it as ordinary markdown: headings, lists, tables. Never wrap the plan in a code
@@ -341,6 +343,63 @@ When the unit is the skeleton, list the stub files it creates, one per later uni
 the exact names and signatures from **Contracts**, and what each returns. When the unit
 replaces a stub, the "Files" table says which file it deletes, and the real file
 declares the same names. See "Stubs" in common.md.
+
+## Check before showing
+
+Once the draft is on disk, and before the user sees anything, have it checked by a
+read-only subagent with a fresh context. You wrote the plan and will read into it what
+you meant. The user would otherwise be the only check, and with the worker's part
+behind a link they no longer read all of it.
+
+Give the agent files, not your conversation: the path of the draft; `plan.md` with the
+unit's card, "Root decisions" and "Contracts"; "Decisions" and "Facts" of
+`validation.md`; the task plans of the neighbouring units; the repository itself. Do
+not tell it what you decided or why. What is not in the files does not exist for the
+worker either.
+
+Ask for exactly five checks:
+
+1. **Edge cases against the essence.** Every edge case in the criteria table belongs
+   to an essence criterion, does not contradict it, and does not make it hold in fewer
+   cases than its words say. An edge case whose outcome the essence criterion leaves
+   open is listed under "Criteria" in the part for approval.
+2. **Decisions among the notes.** No item under "Implementation notes" or "Details"
+   passes the four questions: the result seen from outside, what is stored or sent, a
+   contract or the card, the load in production.
+3. **Facts about the code.** Every statement about existing code names a file and a
+   line and is true there. A statement that rests on a mock-up, on a neighbour's plan
+   or on a line of `validation.md` and was not looked up in the code is reported.
+4. **Contracts.** Names, signatures and what a result carries match "Contracts" in
+   `plan.md` and the plans of the neighbouring units, in both directions.
+5. **Coverage.** Every essence criterion of the card has a row with a test and an
+   expected result. Every difference from the card is named under "Departures from the
+   card".
+
+A finding is the number of the check, the place in the draft, and the evidence: the
+line of code, the line of the other document, the essence criterion. Without evidence
+it is not a finding; tell the agent to report nothing rather than guess. It does not
+judge style, names, wording, or whether another design would be better. A checker
+asked for more finds more, in sound text too.
+
+Act on the findings once:
+
+- **A wrong fact, a mismatched contract, a gap in coverage** (checks 3, 4, 5): look at
+  the evidence yourself and correct the draft. These have one right answer.
+- **A choice** (checks 1 and 2): do not settle it. Move it to where the user sees it:
+  the edge case into "Criteria" of the part for approval, the item into "Decisions".
+- **A finding you do not agree with**: leave the draft as it is and say so in the line
+  about the check.
+- **A finding that an essence criterion, a contract or a root decision is itself
+  wrong** is not corrected in the draft. It is the note described under "Criteria" and
+  "Root decisions".
+
+One pass. Do not send the corrected draft back: a second round finds new things in
+sound text, and that loop is what this workflow avoids.
+
+Tell the user in one line: "Checked by a fresh agent: 4 findings. Corrected 2 facts and
+1 contract name, moved 1 edge case into your part." With nothing found: "Checked by a
+fresh agent: no findings." When no subagent is available, say "Not checked by a fresh
+agent". Do not read the draft over yourself and call that the check.
 
 ## Gate
 

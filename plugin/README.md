@@ -75,6 +75,15 @@ units, or the load in production? One "yes" makes it a decision, and you see it.
 a decision. A decision that was already made in `validation.md` or among the root
 decisions is not repeated, only referred to.
 
+Before you see a plan, an agent with a fresh context checks the draft once, from the
+files alone: that every edge case follows from an essence criterion, that no decision
+hides among the implementation notes, that every fact about the code is true at the
+line it names, that the contracts match `plan.md` and the neighbouring plans, and that
+every essence criterion has a test. The planner corrects wrong facts, mismatched names
+and missing rows itself; anything that is a choice is moved into the part you approve.
+You get one line with the counts. It does not judge style or propose another design,
+and it is not run again on the corrected draft.
+
 Before it cuts, `decompose` shows the **root decisions** on their own and asks about
 them first: what is stored, what crosses the service boundary, money rules, algorithms
 whose cost grows with the data, steps that cannot be undone. These are the decisions
