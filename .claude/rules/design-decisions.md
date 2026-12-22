@@ -13,6 +13,7 @@ These are the plugin's current design decisions, not invariants. Each was introd
 - **D4. Workers never edit `plan.md`.** Units run in parallel on separate branches, and a shared file would conflict at every merge.
 - **D5. Approved criteria change only through `replan`.** A worker who could adjust them would fit the expectations to the code.
 - **D6. Root decisions are shown before the cut.** `decompose` first shows what is stored, what crosses the service boundary, money rules, algorithms on growing data and irreversible steps, each as the thing itself, with a gate of its own. A data model once surfaced in the plan of a late unit, after the earlier units were planned around another assumption.
+- **D11. A plan draft is on disk before the approval and committed after it.** The status `draft` marks it; `run` does not start from one. A plan that lived only in chat could not be opened or linked, and a long session could lose it.
 - **D13. The plugin does not own code architecture.** Layout, naming and layering come from the existing code or from the project's architecture skill. A proposal to have the plugin check them was turned down as not its job.
 
-D7–D12 are recorded in the history and are not in the plugin yet. Each joins this list in the commit that implements it.
+D7–D10 and D12 are recorded in the history and are not in the plugin yet. Each joins this list in the commit that implements it.

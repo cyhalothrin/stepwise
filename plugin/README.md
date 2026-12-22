@@ -57,7 +57,8 @@ Planning:
 The first three go one after another in one session. `plan` can run there too, or in
 separate sessions, one per unit: it reads everything from files. What matters is not
 the session but the role: `plan` writes the contract before an implementer exists, and
-you approve it.
+you approve it. The plan is on disk as a draft before you answer, so you can open the
+file; it is committed after your "yes".
 
 Before it cuts, `decompose` shows the **root decisions** on their own and asks about
 them first: what is stored, what crosses the service boundary, money rules, algorithms

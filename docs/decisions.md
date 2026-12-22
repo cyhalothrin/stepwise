@@ -230,10 +230,12 @@ unasked fix of a choice keep this inside D1.
 
 ## D11. A plan draft is on disk before the approval and committed after it
 
-accepted · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
-**Decision.** `plan` writes `tasks/T<n>.md` before it asks for approval. The commit
-happens after the yes.
+**Decision.** `plan` writes `tasks/T<n>.md` before it asks for approval, with the new
+status `draft`. On the yes the status becomes `planned` and the file is committed. A
+draft is never committed, `run` does not start from one, and a draft left by a session
+that ended before the yes is rewritten by the next `plan`.
 
 **Replaces.** Writing the file only after the yes.
 
@@ -242,7 +244,7 @@ editor, linked from a message or handed to the checking agent of D10, and a long
 session could lose it.
 
 **Cost.** An unapproved draft stays in the working tree when a session is dropped
-before the yes.
+before the yes. Task files have one more status that every reader has to know.
 
 ## D12. Remarks are stored in the repository, through a gate
 

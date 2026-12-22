@@ -83,7 +83,8 @@ one place is small; several layers, consumers or stages are not.
    - `plan.md`: written by `decompose`; changed by `replan`; `finish` adds tasks that
      come out of the whole review; `plan` may split the one unit it is planning. Each
      of these asks first and adds a line to the journal.
-   - `tasks/T<n>.md`: written by `plan`. After approval its content changes only
+   - `tasks/T<n>.md`: written by `plan`, as an uncommitted draft before the approval
+     and committed after it. After approval its content changes only
      through `replan`: a small correction is made there, a larger one sends the unit
      back to `plan`. A worker changes its `status` and nothing else; what it has to
      report at the end goes into a file of its own, `tasks/T<n>.result.md`, which

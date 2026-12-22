@@ -32,7 +32,8 @@ Print one table as ordinary markdown and nothing else around it:
 | T2 | Matcher | review | stepwise/<slug>/T2 | no | 2026-10-05-T2-config-dup (open) |
 | T3 | Loading orders | planned | — | — | — |
 
-Under the table, one line each for anything that needs attention: a task at `review`
+Under the table, one line each for anything that needs attention: a task at `draft`
+(its plan was written and never approved: point to `/stepwise:plan`), a task at `review`
 not merged, an open note (point to `/stepwise:replan`), a task already at `review` or
 `done` while a task it depends on ("Depends on" in `plan.md`) is not merged yet, a stub
 file from the skeleton that is still in the tree although its unit is `done`, every

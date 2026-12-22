@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Fourth step of the stepwise workflow: write the plan for one unit from plan.md. Reads the code in depth, decides how the unit is built inside (its parts), writes the full acceptance criteria grouped by part with the name of the test that proves each, and fixes the planned stops between parts. If the unit proves too large it offers stops or a split along a seam that is now visible. One unit per call, shown as rendered markdown, approved before the file is written."
+description: "Fourth step of the stepwise workflow: write the plan for one unit from plan.md. Reads the code in depth, decides how the unit is built inside (its parts), writes the full acceptance criteria grouped by part with the name of the test that proves each, and fixes the planned stops between parts. If the unit proves too large it offers stops or a split along a seam that is now visible. One unit per call: written to disk as a draft, shown as rendered markdown, committed after the approval."
 argument-hint: "[slug] T<n>"
 disable-model-invocation: true
 ---
@@ -10,10 +10,11 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `plan.md` and
 `validation.md` in `docs/plans/<slug>/`. `$ARGUMENTS` names the task; with no task,
 take the first one that has no `tasks/T<n>.md` or whose file says
-`status: needs_replan`, and say so. "First" is in the order of planning (common.md,
+`status: needs_replan` or `status: draft`, and say so. "First" is in the order of planning (common.md,
 "Root decisions"): the skeleton, then the units that own a root decision, then the
 rest as the table lists them. A `needs_replan` file is rewritten from the current
-`plan.md`, not patched.
+`plan.md`, not patched. So is a `draft` that a session left behind when it ended
+before the approval: nobody approved it, and the code may have moved since.
 
 One unit per call. The session does not matter: the same one as `decompose` or a fresh
 one per unit, since everything is read from files. What matters is the role. This
@@ -84,6 +85,11 @@ one of two, with your recommendation:
   Then plan the first half now and the second with its own call.
 
 ## How to show it
+
+Write the plan to `docs/plans/<slug>/tasks/T<n>.md` first, with `status: draft`, and
+then show it. A plan that exists only in chat cannot be opened in an editor or linked
+from a message, and a long session can lose it. Do not commit the draft. On a
+correction, change the file and show the changed sections again.
 
 The user reads the plan in chat and corrects it there, so render it as ordinary
 markdown: headings, lists, tables. Never wrap the plan in a code fence; the app would
@@ -173,9 +179,11 @@ task lint
 
 ### Header keys
 
-- `status`: `planned`, `in_progress`, `review`, `done`, `needs_replan`. A worker moves
-  it to `in_progress` and `review`; `done` is set at the merge by whoever merges, the
-  worker or `status`; `needs_replan` by `replan`, only while the task has no branch.
+- `status`: `draft`, `planned`, `in_progress`, `review`, `done`, `needs_replan`. This
+  step writes the file as `draft` and moves it to `planned` on the user's yes. A
+  worker moves it to `in_progress` and `review`; `done` is set at the merge by whoever
+  merges, the worker or `status`; `needs_replan` by `replan`, only while the task has
+  no branch.
 - `branch`: the worker creates it.
 - `base`: the feature branch from `plan.md` **Branches**. Do not predict here what will be
   merged by the time the task starts: `run` checks the unit's dependencies at its
@@ -209,8 +217,10 @@ declares the same names. See "Stubs" in common.md.
 
 ## Gate
 
-Show the plan, ask "Do we approve the plan of T<n>?". On the yes, write the file with
-`status: planned`, commit it on the feature branch, and say what comes next:
+Show the plan, ask "Do we approve the plan of T<n>?". On the yes, set
+`status: planned` in the file, commit it on the feature branch, and say what comes
+next. A draft is never committed: without the yes it stays in the working tree as it
+is.
 
 > T3 is written. The next plan: `/stepwise:plan <slug> T4`. When all the plans are ready,
 > start every unit in a new session: `/stepwise:run <slug> T1`, parallel ones

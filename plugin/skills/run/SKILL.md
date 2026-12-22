@@ -50,7 +50,8 @@ when you create the task branch in Step 3.
 
 If the task branch already exists, the status on it is the current one. If `status`
 is not `planned` or `in_progress`, stop and say what it is. A `done` task
-is not redone; a `needs_replan` task waits for the master session.
+is not redone; a `needs_replan` task waits for the master session; a `draft` was never
+approved and waits for `/stepwise:plan`.
 
 **Settle the base now.** The `base` in the task file was written with the plan, before
 anything was merged; what the branch must start from depends on today. For every task
@@ -61,7 +62,7 @@ its branch while that branch is unmerged, the feature branch otherwise):
   holds for all of them, the base is the feature branch.
 - **Not merged, at `review`**: the base is that task's branch. The check asks about it
   (Step 2): the unit will stand on code the user has not accepted yet.
-- **Anything else** (`planned`, `in_progress`, `needs_replan`, no plan yet), or two
+- **Anything else** (`draft`, `planned`, `in_progress`, `needs_replan`, no plan yet), or two
   dependencies unmerged at once: stop. Name the task that is not ready and say that
   this one starts when it is merged, or at least at `review`.
 
