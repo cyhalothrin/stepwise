@@ -9,9 +9,11 @@ disable-model-invocation: true
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `plan.md` and
 `validation.md` in `docs/plans/<slug>/`. `$ARGUMENTS` names the task; with no task,
-take the first one in `plan.md` that has no `tasks/T<n>.md` or whose file says
-`status: needs_replan`, and say so. A `needs_replan` file is rewritten from the
-current `plan.md`, not patched.
+take the first one that has no `tasks/T<n>.md` or whose file says
+`status: needs_replan`, and say so. "First" is in the order of planning (common.md,
+"Root decisions"): the skeleton, then the units that own a root decision, then the
+rest as the table lists them. A `needs_replan` file is rewritten from the current
+`plan.md`, not patched.
 
 One unit per call. The session does not matter: the same one as `decompose` or a fresh
 one per unit, since everything is read from files. What matters is the role. This
@@ -23,14 +25,28 @@ that reads the code in depth and decides how the unit is built inside.
 
 ## What to read
 
-1. `plan.md`: the context, the unit's card, the contracts, the criteria of the whole
-   task it answers for.
+1. `plan.md`: the context, the unit's card, the root decisions the card names, the
+   contracts, the criteria of the whole task it answers for.
 2. `validation.md`: the decisions and the patterns the unit touches.
 3. **The task plans of the neighbours**, when they exist: `tasks/T*.md` of every unit
    this one consumes and every unit that consumes it. The contract line in `plan.md`
    is a signature; the neighbour's plan says what it means.
 4. The code the unit touches, and the definitions of everything it consumes. A plan
    that guesses a signature is a plan the worker will have to reinterpret.
+
+## Root decisions
+
+The unit's card says which root decisions of `plan.md` the unit owns and which it
+relies on. Build on them as they are and refer to them by number (R1); do not restate
+them in the task plan. The plan of the owning unit turns the decision into exact
+definitions: the DDL, the schema of the message, the function that computes the
+amount.
+
+Two findings stop this step, the same way a wrong essence criterion does (see
+"Criteria" below). Reading the code shows that a root decision cannot hold as written.
+Or the unit needs a decision of the same weight that `plan.md` does not have: one
+whose change would change another unit, change another service, or cannot be undone.
+Write a note, commit it on the feature branch, stop, and point to `/stepwise:replan`.
 
 ## Parts and stops
 
@@ -97,7 +113,7 @@ base: feature/order-discounts
 
 ## Decisions
 
-- <decision> — <why, a link to validation.md if it comes from there>
+- <decision> — <why, a link to validation.md or to the root decision R<n> if it comes from there>
 
 ## Design
 
@@ -200,4 +216,5 @@ Show the plan, ask "Do we approve the plan of T<n>?". On the yes, write the file
 > start every unit in a new session: `/stepwise:run <slug> T1`, parallel ones
 > in separate worktrees.
 
+The next plan is the next one in the order of planning (common.md, "Root decisions").
 The user may reorder or skip tasks; follow them.

@@ -1,6 +1,6 @@
 ---
 name: decompose
-description: "Third step of the stepwise workflow: turn the validated brief into a master plan. Cuts the work into units of attention (one kind of work, verified one way, in one place), each a closed box with a contract and three to seven essence criteria; checks the cut (every criterion has one owner, later units add beside earlier ones); orders the units behind a skeleton with stubs; writes the context every worker will read. No line budgets. Creates the feature branch that the task branches merge into."
+description: "Third step of the stepwise workflow: turn the validated brief into a master plan. First shows the root decisions of the task for approval (stored data, what crosses the service boundary, money rules, algorithms on growing data, irreversible steps). Then cuts the work into units of attention (one kind of work, verified one way, in one place), each a closed box with a contract and three to seven essence criteria; checks the cut (every criterion has one owner, later units add beside earlier ones); orders the units behind a skeleton with stubs; writes the context every worker will read. No line budgets. Creates the feature branch that the task branches merge into."
 argument-hint: "[slug]"
 disable-model-invocation: true
 ---
@@ -10,10 +10,11 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `brief.md` and
 `validation.md` in `docs/plans/<slug>/`. Without them, say so and name the command.
 
-The master plan answers four questions: which units the work consists of, what each
-takes and returns, what each must do, and in what order they are built. It treats
-every unit as a closed box. How a box is built inside is decided later, in `plan`, by
-whoever reads that code in depth; guessing it here is how a cut goes wrong.
+The master plan answers five questions: which decisions the whole task rests on, which
+units the work consists of, what each takes and returns, what each must do, and in what
+order they are built. Apart from the root decisions of Step 1, it treats every unit as
+a closed box. How a box is built inside is decided later, in `plan`, by whoever reads
+that code in depth; guessing it here is how a cut goes wrong.
 
 Everything you need should already be in the brief and the validation. When it is not:
 
@@ -30,7 +31,58 @@ Where the validation's "Decisions" narrow or change what the brief says, the
 validation wins: it is later and was decided against the code. Name each such
 difference in "Open questions" so the user sees it once more.
 
-## Step 1. Units
+## Step 1. Root decisions
+
+Before any unit is proposed, find the decisions the whole task rests on and show them
+to the user on their own. A decision is a root decision when changing it later would
+change two or more units, change another service, or cannot be undone. Left inside the
+plan of one unit, such a decision is first seen when that unit is planned, after the
+others were planned around a guess.
+
+Look in five places:
+
+- **What is stored.** Every table, file or cache entry the task adds or changes: its
+  key, its fields, and what is deliberately not stored.
+- **What crosses the service boundary.** A message, a response, an event or a file
+  that another service or another team reads or writes.
+- **Money rules.** A formula, a rounding, an order of application: anything that
+  changes an amount.
+- **Algorithms whose cost grows with the data.** What is loaded, how many times, and
+  what is held in memory.
+- **What cannot be undone.** A migration that drops or rewrites data, a message that
+  cannot be recalled, a change others will build on before it can be reverted.
+
+This is the one place where `decompose` opens a box. Along each candidate read the
+code in depth: the tables and their keys as they are today, the message as it is sent
+now, the current formula. A root decision shown as a guess is worse than none.
+
+Show each one as the thing itself, not as a sentence about it:
+
+```markdown
+### R1. <what is decided, in one phrase: "Where applied discounts are stored">
+
+- **Kind.** <stored data | crosses the service boundary | money rule | algorithm on growing data | irreversible>
+- **Decision.** <the thing itself: a table sketch with its key, a formula, a list of fields>
+- **Example.** <one case on data: this order in, this row or this amount out>
+- **Volume.** <only for an algorithm: rows and calls per run in production | unknown, I need your figure>
+- **Simpler option.** <what it is and why it is not enough | none, this is the simplest>
+- **Source.** <the user's words | validation decision N | my proposal>
+```
+
+- A decision that `validation.md` already settled is not asked again. Show it in its
+  concrete form and name the decision number as the source.
+- When the production volume is not in the documents and the code cannot tell, ask for
+  it. Do not estimate.
+- Do not pad the list. A choice that stays inside one unit and can be changed there
+  later is not a root decision; it waits for `plan`.
+
+Show the root decisions in one short message with nothing else in it: no units, no
+order. Ask "Are the root decisions right?" and wait. Corrections are made here, while
+no cut depends on them yet. When the task has none (it stores nothing new, sends
+nothing outside the service, changes no money rule and loads no growing data), say so
+in one line with what you checked and go on to Step 2 without a question.
+
+## Step 2. Units
 
 Take the kinds of work from `validation.md` ("Kinds of work") and lay the task out as
 units of attention: one kind of work, one way of verification, one place (see
@@ -56,12 +108,16 @@ application shell.
   yes, they live together.
 - **Size is not a reason to cut.** There is no number of lines in this workflow. A
   large pure core is one unit; `plan` will give it stops.
+- **Every root decision gets one owner**: the unit that builds it. The repository
+  that owns the table, the pure core that owns the formula, the adapter that sends the
+  message. The other units rely on it. A root decision that two units would each build
+  half of means those two are one unit, or a contract between them is missing.
 
 A wide mechanical refactor whose blast radius hits every call site at once is cut
 differently: expand, migrate, contract. Add the new form beside the old, move call
 sites in batches, delete the old form. Each batch is a unit.
 
-## Step 2. Contracts
+## Step 3. Contracts
 
 For every pair of units where one uses the other, write the contract: a signature in
 the project's style, and **what the result carries**. You have not opened the boxes,
@@ -76,7 +132,7 @@ A consumer takes its dependency from outside, as a function or as a small interf
 declares itself, in the form the project's rules prefer. That is what lets its tests
 pass a double and lets the two units be built in parallel.
 
-## Step 3. Essence criteria
+## Step 4. Essence criteria
 
 For each unit write its essence criteria in the form its kind of work calls for (the
 table in common.md): examples for a pure core, what is selected and what is not for a
@@ -99,7 +155,7 @@ surprises surface here, while they are still a sentence and not a migration.
 Take the criteria of the whole task from the brief ("Criteria of the whole task") and keep
 them in the plan as they are.
 
-## Step 4. Test the cut
+## Step 5. Test the cut
 
 Run these checks and show their results in the plan; the user judges the cut by them.
 
@@ -126,8 +182,10 @@ Run these checks and show their results in the plan; the user judges the cut by 
    contract between them. If it is honestly one, leave it whole and say so.
 4. **One way of verification per unit.** A unit whose criteria need both table tests
    and doubles holds a pure part and an orchestration part; separate them.
+5. **Every root decision has one owner.** Name the owning unit and the units that rely
+   on it. A decision without an owner, or with two, is a cut to redo.
 
-## Step 5. Order
+## Step 6. Order
 
 - **A skeleton with stubs comes first** when the task builds a new path: the binary
   starts and walks the whole path, with a stub file in place of every unit (see
@@ -141,6 +199,11 @@ Run these checks and show their results in the plan; the user judges the cut by 
   wait for each other: mark what can run in parallel. Honest dependencies only;
   artificial serialization wastes the user's time, false parallelism produces merge
   conflicts.
+
+- **Plans are written in another order than the code.** The plan of the skeleton
+  comes first, because it fixes the names. Then the units that own a root decision:
+  their plans turn the decision into exact definitions that the other plans refer to.
+  Then the rest.
 
 Each task gets its own branch, `stepwise/<slug>/T<n>`, from the feature branch or from
 the branch of the task it depends on.
@@ -160,7 +223,8 @@ Before writing the plan, look at the current branch.
 
 No line cap. Show it in the message as ordinary markdown, not in a code fence; write
 it after the yes. The table stays narrow; everything that needs a sentence goes into
-the unit's card under it.
+the unit's card under it. The root decisions were approved in Step 1: in the message
+give only their titles with the owners, in the file write them in full.
 
 ```markdown
 # <Name> — plan
@@ -176,6 +240,20 @@ someone without the history understands what they are doing and why. Do not comp
 ## Criteria of the whole task
 
 1. <from the brief, as is>
+
+## Root decisions
+
+<none: the task stores nothing new, sends nothing outside the service, changes no money
+rule and loads no growing data | the decisions below, as approved in Step 1>
+
+### R1. Where applied discounts are stored
+
+- **Kind.** stored data
+- **Decision.** <the table sketch with its key>
+- **Example.** <this order in, this row out>
+- **Simpler option.** <what it is and why it is not enough>
+- **Source.** <the user's words | validation decision N | my proposal>
+- **Owner.** T3. Relied on by T2, T4.
 
 ## Tasks
 
@@ -197,6 +275,7 @@ someone without the history understands what they are doing and why. Do not comp
   1. <example: with this data the discount applies>
   2. <example: with that data it does not, for this reason>
 - **Shared files.** <none | `go.mod`: dependency X>
+- **Root decisions.** <none | owns R2; relies on R1>
 - **Criteria of the whole task it proves alone.** 2.
 
 ### T3. …
@@ -213,6 +292,7 @@ someone without the history understands what they are doing and why. Do not comp
 - No unit rewrites another unit's code: <yes | which one does and why it is left so>.
 - Units with more than seven essence criteria: <none | which one and why it is one box>.
 - Every unit has one way of verification: <yes | which one mixes them and why>.
+- Every root decision has one owner: <yes | none in this task | which one has none or two>.
 
 ## Verification of the whole task
 
@@ -240,6 +320,7 @@ diff. Say what the result carries; the exact names are fixed in code by the skel
    brief and validation written by earlier steps are still uncommitted and belong
    here, not on the trunk.
 3. Tell the user: "The plan is written, branch `feature/<slug>` is created. Next is
-   `/stepwise:plan <slug> T1`."
+   `/stepwise:plan <slug> T1`." Name the first unit in the order of planning from
+   Step 6, and say which plans follow it and why.
 
 Gate before all of that: "Are the units, the criteria and the order right?"

@@ -36,11 +36,11 @@ included: a plan changed straight from chat keeps no record of why it moved.
    with `git show <branch>:<path>`, and the task files and `plan.md` sections it
    names.
 2. For each note, state in the message: what the worker found, what it means for the
-   plan, and the change you propose. Changes are concrete: which unit's card, which
-   contract line, which criterion, which new unit.
+   plan, and the change you propose. Changes are concrete: which root decision, which
+   unit's card, which contract line, which criterion, which new unit.
 3. Ask, per note. Two notes may need different answers. Nothing is edited before the
    yes.
-4. After the yes, edit `plan.md` (cards, contracts, criteria, table) and then the
+4. After the yes, edit `plan.md` (root decisions, cards, contracts, criteria, table) and then the
    task plans it affects, by how far the change goes:
    - **A correction** (a criterion reworded, a contract field added, a boundary
      moved): edit `tasks/T<n>.md` here, content only.
@@ -68,6 +68,12 @@ new unit rewrites it openly: say so in the card, make the restructuring part of 
 unit, and keep the criteria of the finished unit green. What is not allowed is the
 quiet version, new behaviour bolted on beside a structure that no longer fits; that is
 how a unit ends up reading like two.
+
+**A changed root decision** changes every unit named under it. Show the decision in
+its new concrete form, the way `decompose` shows one, and list the units that own it
+or rely on it with what the change means for each: nothing, a correction, a different
+design, or merged code that a new unit has to rewrite. Ask once the whole list is in
+front of the user, not unit by unit.
 
 **A changed criterion** is changed in both places, the unit's card in `plan.md` and the
 task plan. Step 4 decides the rest: a rewording is a correction made here and the

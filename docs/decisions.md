@@ -89,7 +89,7 @@ criterion changes in `replan`, with the user's answer.
 
 ## D6. Root decisions are shown before the cut
 
-accepted · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** `decompose` begins by finding the root decisions of the task and shows
 them in a short message of their own, with its own approval, before it proposes any
@@ -107,8 +107,9 @@ user is asked for when it is not known.
 
 Root decisions are a section of `plan.md` and change only through `replan`. Unit plans
 refer to them and do not restate them. Units that own a root decision are planned
-first. A planner who finds a new root decision while planning a unit stops and writes a
-note.
+first, right after the skeleton, which fixes the names. A planner or a worker who finds
+a new root decision, or finds one wrong, stops and writes a note. When a task has no
+root decisions, `decompose` says so in one line and asks nothing.
 
 **Replaces.** It narrows the rule that `decompose` treats every unit as a closed box.
 Along the root decisions it now reads the code in depth.

@@ -46,8 +46,8 @@ Report as ordinary markdown, then wait:
 
 The only place a broad review makes sense. Ask the bundled `/code-review` skill, or a
 read-only subagent, to review the diff of the feature branch against the trunk, with
-the criteria of the whole task, the unit cards and the decisions from `validation.md`
-as its reference. The diff is large; ask for correctness and for the seams between
+the criteria of the whole task, the root decisions, the unit cards and the decisions
+from `validation.md` as its reference. The diff is large; ask for correctness and for the seams between
 units in particular:
 
 - a contract used differently than produced; inconsistent error handling;
@@ -104,6 +104,8 @@ yes:
 > ## Decisions
 >
 > - **<decision>.** <why; what was rejected and why> — <from validation.md>
+> - **<root decision>.** <its final concrete form: the table with its key, the formula;
+>   the simpler option that was rejected and why> — <from "Root decisions" in plan.md>
 >
 > ## How it is built
 >

@@ -50,7 +50,7 @@ Planning:
 ```
 /stepwise:understand <description>  a question map without reading code → brief.md
 /stepwise:validate <slug>           check against the code, kinds of work, patterns, decisions → validation.md
-/stepwise:decompose <slug>          units, contracts, essence criteria, order → plan.md, branch feature/<slug>
+/stepwise:decompose <slug>          root decisions, units, contracts, essence criteria, order → plan.md, branch feature/<slug>
 /stepwise:plan <slug> T1            the contract of one unit: parts, full criteria, stops → tasks/T1.md
 ```
 
@@ -59,8 +59,18 @@ separate sessions, one per unit: it reads everything from files. What matters is
 the session but the role: `plan` writes the contract before an implementer exists, and
 you approve it.
 
-The depth differs. `decompose` sees a unit as a closed box: what it takes, what it
-returns, what it must do. It does not look inside and does not cut inside. `plan` opens
+Before it cuts, `decompose` shows the **root decisions** on their own and asks about
+them first: what is stored, what crosses the service boundary, money rules, algorithms
+whose cost grows with the data, steps that cannot be undone. These are the decisions
+whose change would change several units at once, so you see them before any unit is
+planned. Each is shown as the thing itself (a table with its key, a formula, a list of
+fields) with one example on data. They are written into `plan.md`, change only through
+`replan`, and the units that own them are planned right after the skeleton, before
+the rest.
+
+The depth differs. Apart from the root decisions, `decompose` sees a unit as a closed
+box: what it takes, what it returns, what it must do. It does not look inside and does
+not cut inside. `plan` opens
 the box: it reads the code in depth, decides which parts the unit consists of, and
 distributes the criteria over the parts. If the box turns out too large, this is where
 it shows, and you choose: stops within one session, or a split along a seam that is now

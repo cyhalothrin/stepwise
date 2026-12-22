@@ -40,7 +40,8 @@ when you create the task branch in Step 3.
 
 1. `docs/plans/<slug>/plan.md`: the **Context for the worker**, the **Branches** line,
    your row in the **Tasks** table (what the unit depends on), your unit's card under
-   **Units**, and the **Contracts** section. Skip the rest.
+   **Units**, the **Root decisions** the card names, and the **Contracts** section.
+   Skip the rest.
 2. `docs/plans/<slug>/tasks/T<n>.md` in full.
 3. `docs/plans/<slug>/validation.md`: only the **Decisions** section.
 4. Every file named in the task's **Files** table, plus the definitions of every type
@@ -275,6 +276,8 @@ you would otherwise write is not.
 - The plan contradicts the code in a way that changes the approach or the criteria.
 - A file outside **Boundaries** must change.
 - A contract listed under **Produces** or in `plan.md` **Contracts** must change.
+- A root decision in `plan.md` must change, or the unit needs a decision of that
+  weight that `plan.md` does not have.
 - A criterion cannot be met as written, or cannot be turned into a test.
 - **You are writing logic that no criterion covers.** The unit is growing past the
   behaviour that was agreed.

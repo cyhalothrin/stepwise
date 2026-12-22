@@ -119,7 +119,30 @@ the user in the plan:
 `decompose` treats a unit as a closed box: what it takes, what it returns, what it must
 do. It does not look inside and never cuts inside. The inside is designed in `plan`,
 by the planner who has read the code in depth; if the box turns out too large, that is
-where it is given stops or split, with knowledge instead of a guess.
+where it is given stops or split, with knowledge instead of a guess. The one exception
+is the root decisions below: they do not belong to one box, so `decompose` reads the
+code along them in depth.
+
+## Root decisions
+
+Some decisions do not belong to one unit: the model of the stored data, what crosses
+the service boundary, a money rule, an algorithm whose cost grows with the data, a step
+that cannot be undone. A decision is a root decision when changing it would change two
+or more units, change another service, or cannot be undone. Left inside the plan of one
+unit, it is first seen when that unit is planned, after the others were planned around
+a guess.
+
+- `decompose` finds them before it cuts and shows them on their own, as the thing
+  itself (a table with its key, a formula, a list of fields, an example on data), with
+  a gate of their own. They live in `plan.md` under "Root decisions", numbered R1, R2
+  and so on, each with the unit that owns it.
+- They change only through `replan`, like the rest of `plan.md`.
+- A task plan refers to a root decision by its number and does not restate it. A
+  planner or a worker who finds one wrong, or who needs a decision of the same weight
+  that `plan.md` does not have, stops and writes a note.
+- Plans are written in this order: the skeleton, then the units that own a root
+  decision, then the rest. The owner's plan turns the decision into exact definitions
+  that the other plans refer to.
 
 ## Criteria: specification by example
 
@@ -210,7 +233,7 @@ worktree can read it:
 docs/plans/<slug>/
   brief.md          understand: what and why, criteria of the whole task, no code knowledge
   validation.md     validate: what the code says, kinds of work, pattern catalog, decisions
-  plan.md           decompose: context, units with contracts and essence criteria, order, log
+  plan.md           decompose: context, root decisions, units with contracts and essence criteria, order, log
   tasks/T1.md …     plan: one approved plan per unit: parts, full criteria, stops
   tasks/T1.result.md …  run: what was built, deviations, unplanned stops, what to read
   feedback/*.md     notes for replan: from workers, from planners, from the user's remarks
