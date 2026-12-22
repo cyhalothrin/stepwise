@@ -80,5 +80,12 @@ task plan. Step 4 decides the rest: a rewording is a correction made here and th
 status stays as it is; only a change that regroups the parts sends the task back to
 `plan`.
 
+**A remark that holds beyond this task.** A note, most often one recorded from the
+user's words, may say something that would be true of the next task as well. After the
+note is settled, offer it as a standing remark (common.md, "Standing remarks"): the
+rule, the file, the scope, and a yes for each. Commit what was approved on the feature
+branch. The change of the plan and the rule are two questions; do not fold them into
+one yes.
+
 A note that proposes new scope is a `brief.md` question, not a plan edit. Say so and
 offer `/stepwise:understand` for that piece under a separate slug.

@@ -261,7 +261,7 @@ before the yes. Task files have one more status that every reader has to know.
 
 ## D12. Remarks are stored in the repository, through a gate
 
-accepted · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** A remark that should outlive the run is written into `.claude/rules` of
 the user's project, not into session memory. `finish` and `replan` collect them.
@@ -272,10 +272,14 @@ files raised the remark. The user may widen it at the gate.
 
 There are three kinds:
 
-- about the project's code: into the project's own rules;
-- about how the plugin should work in this project: into a rules file of the plugin,
-  which every step reads explicitly;
-- about the plugin itself: into a separate file, and only with the user's permission.
+- about the project's code: into the project's own rules under `.claude/rules/`;
+- about how the plugin should work in this project: into `.claude/rules/stepwise.md`,
+  which every step reads explicitly at its start;
+- about the plugin itself: into `.claude/stepwise-feedback.md`, a plain list that no
+  step reads.
+
+In `finish` the retrospective moved before the design document and the pull request,
+so that approved rules are committed before the PR is opened.
 
 **Replaces.** The rule in `finish` that the retrospective goes to memory and that "the
 repository is not the place for it".
@@ -287,7 +291,8 @@ another.
 
 **Cost.** One question per remark. Steps have to read the plugin's rules file
 explicitly, because a path-scoped rule is not loaded when a file is read through the
-shell.
+shell. Remarks made at the gate of `plan` in another session reach `finish` only if
+they left a trace in a note, the journal or a task result.
 
 ## D13. The plugin does not own code architecture
 

@@ -123,7 +123,7 @@ Back in the master session:
 ```
 /stepwise:status <slug>             status table, merging the tasks that wait at review
 /stepwise:replan <slug>             going through workers' notes and your remarks, plan changes with permission
-/stepwise:finish <slug>             check of the whole, review of the whole, design doc, PR
+/stepwise:finish <slug>             check of the whole, review of the whole, standing remarks, design doc, PR
 ```
 
 Only `understand` can trigger by itself, on phrases like "let's plan this". The other
@@ -203,6 +203,23 @@ status and notes are read from it. A note is closed when the journal in `plan.md
 line with its name and the decision. `finish` compiles the brief, the decisions, the
 design and the criteria with their test names into one design document where the project
 keeps such documents (by default `docs/design/<slug>.md`), and deletes the directory.
+
+## Remarks that outlive a task
+
+Part of what you say during a task is true of the next one too. `finish` and `replan`
+collect such remarks and offer to write them into the repository, so that you do not
+have to repeat them:
+
+- about the project's code: into the project's rules under `.claude/rules/`;
+- about how stepwise should run in this project: into `.claude/rules/stepwise.md`,
+  which every step reads at its start;
+- about the plugin itself: into `.claude/stepwise-feedback.md`, a plain list.
+
+Nothing is written silently. Each remark is shown with its text, its file and its
+scope, and is written only after your "yes" to that remark. The scope is narrow by
+default, the part of the repository the remark came from, because in a monorepo the
+rules of one service may contradict the rules of another. You can widen it when asked.
+Nothing goes into session memory.
 
 ## Structure
 

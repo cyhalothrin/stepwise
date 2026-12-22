@@ -1,6 +1,9 @@
 # stepwise: rules shared by every step
 
-Read this once at the start of any stepwise skill.
+Read this once at the start of any stepwise skill. Then read
+`.claude/rules/stepwise.md` in the project, if it exists: the user's standing remarks
+on how this workflow runs here (see "Standing remarks" at the end). Follow the sections
+whose scope covers the code of the task.
 
 ## Why this exists
 
@@ -270,3 +273,39 @@ unfinished, use it and say so; otherwise ask.
 
 Looking into `docs/plans/` for state and `docs/glossary.md` for vocabulary is allowed in
 every step, including `understand`. Those are not the code.
+
+## Standing remarks
+
+Some of what the user says during a task holds beyond it: "we never store a derived
+amount", "ask me for the volume before you propose a batch size". `finish` deletes the
+plan directory, and session memory belongs to one machine, so a remark kept in either
+has to be made again in the next task. Such a remark goes into the repository.
+
+There are three kinds, each with its place:
+
+- **About the project's code.** Into the project's own rules: the file under
+  `.claude/rules/` that already covers the subject, or a new one there. When the part
+  of the repository has a `.claude/rules/` of its own, write there.
+- **About how this workflow should run in this project.** Into
+  `.claude/rules/stepwise.md`, the file every step reads after this one.
+- **About the plugin itself**, not about this project. Into
+  `.claude/stepwise-feedback.md`, a plain list for whoever maintains the plugin. It is
+  not a rule and no step reads it.
+
+Nothing is written silently. Show every remark with three things: the rule in one or
+two sentences, the file it goes to, and its scope. Ask about each one separately, and
+write only those that got a yes.
+
+The scope is narrow by default: the part of the repository whose files raised the
+remark, such as one service of a monorepo. In a rule file the scope is the `paths:`
+line of the header, with globs counted from the directory that holds `.claude`
+(`services/orders/**`). In `.claude/rules/stepwise.md` it is a heading that names the
+part. The user may widen the scope at the gate. Two services of one repository may
+follow rules that contradict each other, and a rule written for the whole repository
+from a remark about one service is how such a conflict starts.
+
+Before you propose, read the rules that are already there. A remark the project
+already has as a rule is not written again. One that contradicts an existing rule is
+shown next to it, and the user decides which holds.
+
+`replan` and `finish` collect these remarks; the other steps do not write rules.

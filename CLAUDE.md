@@ -52,6 +52,8 @@ Skills share no memory. They communicate only through files that the plugin writ
 | `tasks/T<n>.result.md` | `run` | `finish` |
 | `feedback/*.md` | `run` | `status`, `replan`, `finish` |
 
+Outside `docs/plans/<slug>/` the plugin writes two more files in the user's project, both only after the user's yes: `.claude/rules/stepwise.md`, which every step reads through `common.md`, and `.claude/stepwise-feedback.md`, which no step reads.
+
 Later steps look sections up by heading ("Kinds of work", "Decisions", "Root decisions", "Contracts", "Criteria of the whole task", "Journal" and so on). When you rename a section, a header key or a status, or change who may write a file, search all of `plugin/` and update every reader.
 
 `plugin/references/common.md` holds the rules every step shares (units of attention, criteria, stubs, branches, who edits which file) and the reasons behind them. Each skill reads it first through `${CLAUDE_PLUGIN_ROOT}`. A rule that concerns several steps belongs there; a skill keeps only what is specific to its step. `plugin/README.md` describes the same behaviour for users, so behaviour changes usually need an edit there too.

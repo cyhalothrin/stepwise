@@ -1,6 +1,6 @@
 ---
 name: finish
-description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (stubs included), compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/plans/<slug>/, and open the PR. Accepted review findings become new units, not inline fixes."
+description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (stubs included), look back at the cut and offer the user's standing remarks as project rules, each through its own yes, compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/plans/<slug>/, and open the PR. Accepted review findings become new units, not inline fixes."
 argument-hint: "<slug>"
 disable-model-invocation: true
 ---
@@ -81,7 +81,37 @@ Collect and show:
 Ask what to do with each. TODOs and docs that must be fixed before merge are new units
 or the "fix it yourself" exception, like review findings.
 
-## Part 5. The design document
+## Part 5. Retro and standing remarks
+
+Look back at the cut, three to six lines, in chat:
+
+- which units stopped outside the plan and on which trigger;
+- which criteria changed after approval, and what `replan` changed;
+- where the cut proved wrong: a unit that had to rewrite another, a contract that
+  lacked a field, a stub that hid a problem;
+- which units the user could accept from the tests and which needed a line-by-line
+  read.
+
+The unplanned stops and what had to be read line by line come from the task results.
+A task that left no result file is named as such; do not guess for it.
+
+Then pick what holds beyond this task (common.md, "Standing remarks"). The sources are
+the retro above, the journal, the feedback notes, the task results and what the user
+said in this session. Leave out what was true of this task only. Show the candidates as
+a numbered list, each with the rule, the file and the scope:
+
+> 1. **<the rule in one or two sentences>**
+>    File: `.claude/rules/<file>.md` · scope: `services/orders/**` · from: <the note, the journal line or the user's words it comes from>
+> 2. …
+>
+> Which of these do I write down? Tell me too where a scope should be wider.
+
+Write only the ones that got a yes and commit them on the feature branch, so that they
+reach the trunk with the PR. Do not record the retro or the remarks in session memory:
+the next task may start on another machine. Having no remarks is a normal outcome; say
+so and go on.
+
+## Part 6. The design document
 
 The working artifacts have done their job. What outlives the initiative is the
 reasoning: why this was built, what was decided and why, how it is shaped, what was
@@ -142,10 +172,10 @@ include the edge cases too, since there the criteria are the specification. Leav
 statuses, stops, who approved what.
 
 In the same commit, delete `docs/plans/<slug>/` entirely. Say that this is what the
-commit does before making it. Parts 6 and 7 are written from the task results
+commit does before making it. Part 7 is written from the task results
 (`tasks/T<n>.result.md`): read them all before this commit removes them.
 
-## Part 6. Pull request
+## Part 7. Pull request
 
 Draft the PR from the feature branch into the trunk. The description comes from the
 artifacts, not from the diff: motivation and goal from the brief, decisions from
@@ -153,21 +183,4 @@ validation, what was done from the task results, a link to the design document, 
 the verification from Part 2. Show the title and description as ordinary markdown and
 ask. Only on the yes, create it with `gh pr create`; creating a PR is visible to
 others, so never do it on your own initiative. Squash or merge strategy is the user's
-call; do not set auto-merge.
-
-## Part 7. Retro, for the next time
-
-Look back at the cut, three to six lines, in chat:
-
-- which units stopped outside the plan and on which trigger;
-- which criteria changed after approval, and what `replan` changed;
-- where the cut proved wrong: a unit that had to rewrite another, a contract that
-  lacked a field, a stub that hid a problem;
-- which units the user could accept from the tests and which needed a line-by-line
-  read.
-
-The unplanned stops and what had to be read line by line come from the task results.
-A task that left no result file is named as such; do not guess for it.
-
-If this session has a persistent memory for the project, record the retro there so the
-next `decompose` cuts better; the repository is not the place for it. Then stop.
+call; do not set auto-merge. Then stop.
