@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Fourth step of the stepwise workflow: write the plan for one unit from plan.md. Reads the code in depth, decides how the unit is built inside (its parts), writes the full acceptance criteria grouped by part with the name of the test that proves each, and fixes the planned stops between parts. If the unit proves too large it offers stops or a split along a seam that is now visible. One unit per call: written to disk as a draft, shown as rendered markdown, committed after the approval."
+description: "Fourth step of the stepwise workflow: write the plan for one unit from plan.md. Reads the code in depth, decides how the unit is built inside (its parts), writes the full acceptance criteria grouped by part with the name of the test that proves each, and fixes the planned stops between parts. The file has a short part for the user's approval (decisions, data, load, departures from the card, questions) and a complete part for the worker; chat shows the first. If the unit proves too large it offers stops or a split along a seam that is now visible. One unit per call: written to disk as a draft, shown as rendered markdown, committed after the approval."
 argument-hint: "[slug] T<n>"
 disable-model-invocation: true
 ---
@@ -84,6 +84,49 @@ one of two, with your recommendation:
   "Depends on" and "Parallel with" of every unit that named T<n>; add a journal line.
   Then plan the first half now and the second with its own call.
 
+## Two readers, two parts
+
+A task plan has two readers. The user approves it and has to see every choice that is
+theirs to make. The worker builds from it and needs complete instructions. One text
+written for both grows to the size the worker needs, and the user's choices drown in
+it. So the file has two parts:
+
+- **"For approval"** holds what the user decides: the decisions, the data, the load,
+  the criteria in short, the departures from the card, the questions. This is what
+  chat shows.
+- **"For the worker"** holds what it takes to build the unit: design, files, details,
+  implementation notes, contracts, the full criteria table, stops, verification,
+  boundaries. It stays in the file, and the user can open it at any time.
+
+Nothing is dropped from the file to make it shorter, and there is still no line cap.
+The first part is short because of what belongs in it. In both parts write nothing the
+reader already has in `plan.md` or `validation.md`; link those instead of restating
+them.
+
+What goes into the part for approval:
+
+- **Decisions.** What the user has to weigh: each with its reason, the simpler option
+  that was considered, and where it comes from.
+- **Data.** Only when the unit stores or sends data: the tables with their keys and
+  fields, or the message; what is kept, where each field comes from, what is
+  deliberately left out. The unit that owns a root decision gives its exact definition
+  here, the DDL or the schema. A unit that relies on one names it by number.
+- **Load.** Only for storage and for an algorithm on growing data: rows, queries per
+  run and memory at production volume. When the volume is not known, write "unknown, I
+  need your figure" and ask; do not estimate.
+- **Criteria.** One or two lines: the essence criteria of the card stand unchanged, and
+  the edge cases are in "Acceptance criteria" below.
+- **Departures from the card.** Where the plan differs from the unit's card in
+  `plan.md`: a boundary that moved, a shared file, a relation to other code that turned
+  out different. An essence criterion or a contract is never a departure: a wrong one
+  is a note and a `replan` (see "Criteria" below). On the yes, make the same change in
+  the card and add a journal line, so that the card and the task plan do not disagree.
+- **Questions.** What you could not decide, with your recommendation. The plan is
+  approved after they are answered; the answers become decisions.
+
+"Decisions", "Departures from the card" and "Questions" are always there, with "none"
+when there is nothing to say. "Data" and "Load" are left out when they do not apply.
+
 ## How to show it
 
 Write the plan to `docs/plans/<slug>/tasks/T<n>.md` first, with `status: draft`, and
@@ -91,24 +134,29 @@ then show it. A plan that exists only in chat cannot be opened in an editor or l
 from a message, and a long session can lose it. Do not commit the draft. On a
 correction, change the file and show the changed sections again.
 
-The user reads the plan in chat and corrects it there, so render it as ordinary
-markdown: headings, lists, tables. Never wrap the plan in a code fence; the app would
-show raw text instead of a document. The header block is for tools and goes only into
-the file; in chat, state the same facts in one line under the title ("branch …, from …").
-Fences are fine for the "Verification" commands and for code.
+In chat show, in this order:
 
-No line cap. Write what the worker needs and nothing it already has in `plan.md` or
-`validation.md`; link those instead of restating them.
+1. the title, and under it the facts of the header in one line ("branch …, from …");
+   the header block itself is for tools and goes only into the file;
+2. **Why**;
+3. the part "For approval", whole;
+4. one line about the worker's part with a link to the file: "For the worker: 3 parts,
+   2 stops, the criteria table — [tasks/T2.md](docs/plans/<slug>/tasks/T2.md)".
+
+Render it as ordinary markdown: headings, lists, tables. Never wrap the plan in a code
+fence; the app would show raw text instead of a document. Fences are fine for code,
+such as a table definition under "Data". When the user asks about something in the
+worker's part, show that section too.
 
 ## File format
 
 `docs/plans/<slug>/tasks/T<n>.md`:
 
-```markdown
+````markdown
 ---
 task: T2
 slug: order-discounts
-status: planned
+status: draft
 branch: stepwise/order-discounts/T2
 base: feature/order-discounts
 ---
@@ -117,32 +165,63 @@ base: feature/order-discounts
 
 **Why.** <Two or three sentences: the place of this unit in the whole task, a link to plan.md.>
 
-## Decisions
+## For approval
 
-- <decision> — <why, a link to validation.md or to the root decision R<n> if it comes from there>
+### Decisions
 
-## Design
+- <decision> — <why>. Simpler option: <what it is and why it is not enough>.
+  Source: <the user's words | validation decision N | my proposal>
+
+### Data
+
+<the tables with keys and fields, or the message: what is kept, where each field comes
+from, what is left out; for the owner of a root decision, the exact definition>
+
+### Load
+
+<rows, queries per run and memory at production volume | unknown, I need your figure>
+
+### Criteria
+
+Essence criteria 1–5 of the card stand unchanged. The edge cases are in "Acceptance
+criteria" below.
+
+### Departures from the card
+
+- <what differs from the unit's card in plan.md, and why | none>
+
+### Questions
+
+- <what I could not decide> — <my recommendation> | none
+
+## For the worker
+
+### Design
 
 1. **<Part 1>** — <what it does and what it stands on>
 2. **<Part 2>** — …
 
-## Files
+### Files
 
 | File | Action |
 |---|---|
 | `…/discount_matcher.go` | new: … |
 | `…/discount_matcher_stub.go` | delete: the stub from T1 |
 
-## Details
+### Details
 
-- <exact signatures, mappings, edge cases, what to do on an error>
+- <exact signatures, mappings, what to do on an error; nothing that "Data" already says>
 
-## Contracts
+### Implementation notes
+
+- <a choice of implementation the worker should follow, and why>
+
+### Contracts
 
 - Consumes: <what comes from other units, the exact signature>
 - Produces: <what others will take, the exact signature and what the result carries>
 
-## Acceptance criteria
+### Acceptance criteria
 
 **Part 1. <name>**
 
@@ -157,25 +236,25 @@ base: feature/order-discounts
 |---|---|---|
 | 3 | … | … |
 
-## Stops
+### Stops
 
 1. After part 1: criteria 1–2 are green.
 
 Part 2 is the last one: it ends in the closing summary, criteria 3–6.
 
-## Verification
+### Verification
 
 ```bash
 go test ./internal/…/services/... -run TestMatch -v
 task lint
 ```
 
-## Boundaries
+### Boundaries
 
 - We touch: <packages>
 - We do not touch: <packages and reasons>
 - Kind of work: <pure core: imports only the standard library and the dto>
-```
+````
 
 ### Header keys
 
@@ -220,7 +299,8 @@ declares the same names. See "Stubs" in common.md.
 Show the plan, ask "Do we approve the plan of T<n>?". On the yes, set
 `status: planned` in the file, commit it on the feature branch, and say what comes
 next. A draft is never committed: without the yes it stays in the working tree as it
-is.
+is. When the plan has departures from the card, the same commit changes the card in
+`plan.md` and adds a journal line.
 
 > T3 is written. The next plan: `/stepwise:plan <slug> T4`. When all the plans are ready,
 > start every unit in a new session: `/stepwise:run <slug> T1`, parallel ones

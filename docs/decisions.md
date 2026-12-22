@@ -141,7 +141,7 @@ choice. D10 checks for this.
 
 ## D8. A task plan has two parts, and the user approves the first
 
-proposed · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** `tasks/T<n>.md` has two parts in one file.
 
@@ -152,6 +152,11 @@ proposed · planned for 0.5.0 · recorded 2026-12-21
 
 Chat shows the first part and a link to the file. Nothing is removed from the file, and
 the user can read the second part at any time.
+
+A departure from the card is a boundary, a shared file or a relation to other code that
+turned out different. On the yes `plan` makes the same change in the unit's card and
+adds a journal line. An essence criterion or a contract is never a departure: a wrong
+one still goes through a note and `replan`.
 
 **Replaces.** Showing the whole plan in chat for approval.
 

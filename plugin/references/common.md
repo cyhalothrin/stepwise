@@ -72,7 +72,9 @@ one place is small; several layers, consumers or stages are not.
    and commands are never translated.
 3. **Short where it is a conversation, complete where it is a contract.** A question
    map is at most 12 questions; a brief is about 40 lines. Plans have no line cap: a
-   plan squeezed to fit a limit drops the context a worker needs. Anything the user is
+   plan squeezed to fit a limit drops the context a worker needs. A task plan stays
+   readable another way: it has a part for the user's approval, which chat shows, and
+   a part for the worker, which stays in the file. Anything the user is
    meant to read in chat is written as ordinary markdown, never inside a code fence:
    the desktop app renders markdown, and a fenced block shows up as raw text. Fences
    are for commands, code and file headers only.
@@ -81,8 +83,9 @@ one place is small; several layers, consumers or stages are not.
    write the question down for `validate`.
 5. **Plans are frozen once approved, and each file has named editors.**
    - `plan.md`: written by `decompose`; changed by `replan`; `finish` adds tasks that
-     come out of the whole review; `plan` may split the one unit it is planning. Each
-     of these asks first and adds a line to the journal.
+     come out of the whole review; `plan` may split the one unit it is planning, and brings
+     its card in line with a departure the user approved. Each of these asks first
+     and adds a line to the journal.
    - `tasks/T<n>.md`: written by `plan`, as an uncommitted draft before the approval
      and committed after it. After approval its content changes only
      through `replan`: a small correction is made there, a larger one sends the unit
@@ -235,7 +238,7 @@ docs/plans/<slug>/
   brief.md          understand: what and why, criteria of the whole task, no code knowledge
   validation.md     validate: what the code says, kinds of work, pattern catalog, decisions
   plan.md           decompose: context, root decisions, units with contracts and essence criteria, order, log
-  tasks/T1.md …     plan: one approved plan per unit: parts, full criteria, stops
+  tasks/T1.md …     plan: one approved plan per unit: the part for approval, then parts, full criteria, stops
   tasks/T1.result.md …  run: what was built, deviations, unplanned stops, what to read
   feedback/*.md     notes for replan: from workers, from planners, from the user's remarks
 ```

@@ -51,7 +51,7 @@ Planning:
 /stepwise:understand <description>  a question map without reading code → brief.md
 /stepwise:validate <slug>           check against the code, kinds of work, patterns, decisions → validation.md
 /stepwise:decompose <slug>          root decisions, units, contracts, essence criteria, order → plan.md, branch feature/<slug>
-/stepwise:plan <slug> T1            the contract of one unit: parts, full criteria, stops → tasks/T1.md
+/stepwise:plan <slug> T1            the contract of one unit: what you approve, then parts, full criteria, stops → tasks/T1.md
 ```
 
 The first three go one after another in one session. `plan` can run there too, or in
@@ -59,6 +59,14 @@ separate sessions, one per unit: it reads everything from files. What matters is
 the session but the role: `plan` writes the contract before an implementer exists, and
 you approve it. The plan is on disk as a draft before you answer, so you can open the
 file; it is committed after your "yes".
+
+A task plan has two parts in one file. The first, "For approval", is what you read in
+chat: the decisions with the simpler option that was considered, the data the unit
+stores or sends, the load at production volume, where the plan departs from the unit's
+card, and the questions the planner could not answer. The second, "For the worker", is
+the complete instruction: design, files, details, the full criteria table, stops. It
+stays in the file behind a link; nothing is dropped from it, and you can read it
+whenever you want to.
 
 Before it cuts, `decompose` shows the **root decisions** on their own and asks about
 them first: what is stored, what crosses the service boundary, money rules, algorithms

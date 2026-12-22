@@ -42,7 +42,8 @@ when you create the task branch in Step 3.
    your row in the **Tasks** table (what the unit depends on), your unit's card under
    **Units**, the **Root decisions** the card names, and the **Contracts** section.
    Skip the rest.
-2. `docs/plans/<slug>/tasks/T<n>.md` in full.
+2. `docs/plans/<slug>/tasks/T<n>.md` in full, both parts. "For approval" holds what
+   the user decided, "For the worker" what was written for you; both bind you.
 3. `docs/plans/<slug>/validation.md`: only the **Decisions** section.
 4. Every file named in the task's **Files** table, plus the definitions of every type
    and function the unit consumes. Never build on a signature you have not read in
