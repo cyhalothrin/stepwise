@@ -131,7 +131,7 @@ conditions this happens, under those it does not".
 |---|---|---|---|
 | Criteria of the whole task | the brief | 3–7 | your own examples of "done" |
 | Essence criteria of a unit | plan.md, the unit's card | 3–7 | proposed by the planner, corrected by you |
-| Full criteria | the task plan | the essence word for word plus edge cases | each has a test name |
+| Full criteria | the task plan | the essence word for word plus edge cases | edge cases are the planner's; each has a test name |
 
 The form depends on the kind of work: examples for a pure core, "what the selection
 includes and what it does not" for a repository, scenarios for orchestration, an
@@ -140,6 +140,11 @@ observable run for the shell.
 Criteria also test the cut itself. Each one belongs to exactly one unit: a criterion
 that takes two units to check means the cut is wrong. More than seven essence criteria
 on a unit raises the question whether it is two boxes.
+
+The essence criteria are yours. The edge cases are written by the planner, and most of
+them only make a boundary of an essence criterion explicit. Where a criterion leaves
+the outcome open and the planner had to choose it, the choice is listed in the part of
+the task plan you approve, with the alternative.
 
 Expectations in tests come from the approved criteria. The worker does not change an
 expectation in a test; if the code and a criterion disagree, it stops and asks.

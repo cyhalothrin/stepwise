@@ -123,12 +123,17 @@ decision can still turn out wrong later; that is a `replan`.
 
 ## D7. Essence criteria are the user's, edge cases are the planner's
 
-proposed · planned for 0.5.0 · recorded 2026-12-21
+accepted · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** Essence criteria come from the unit card and belong to the user. The
 planner adds edge cases. The worker changes neither. An edge case that does not follow
 from an essence criterion is shown to the user as a choice the planner made, together
 with the alternative.
+
+An edge case follows from an essence criterion when the criterion already settles its
+outcome. One that belongs to no essence criterion is dropped, or shown as a choice when
+the unit cannot work without it. One that contradicts or narrows an essence criterion
+is not an edge case.
 
 **Replaces.** It rewords "expectations come from the user" in the shared rules. That
 sentence is true of essence criteria only.

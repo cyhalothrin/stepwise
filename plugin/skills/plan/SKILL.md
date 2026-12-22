@@ -116,7 +116,8 @@ What goes into the part for approval:
   run and memory at production volume. When the volume is not known, write "unknown, I
   need your figure" and ask; do not estimate.
 - **Criteria.** One or two lines: the essence criteria of the card stand unchanged, and
-  the edge cases are in "Acceptance criteria" below.
+  the edge cases are in "Acceptance criteria" below. Then the edge cases where you
+  chose the behaviour (see "Criteria" below).
 - **Departures from the card.** Where the plan differs from the unit's card in
   `plan.md`: a boundary that moved, a shared file, a relation to other code that turned
   out different. An essence criterion or a contract is never a departure: a wrong one
@@ -215,6 +216,10 @@ from, what is left out; for the owner of a root decision, the exact definition>
 Essence criteria 1–5 of the card stand unchanged. The edge cases are in "Acceptance
 criteria" below.
 
+Edge cases where I chose the behaviour:
+
+- <number in the table>. <edge case> — <what I chose; what the alternative was> | none
+
 ### Departures from the card
 
 - <what differs from the unit's card in plan.md, and why | none>
@@ -306,6 +311,19 @@ task lint
   the code shows an essence criterion or a contract is wrong, do not fix it quietly in
   the task plan: write a note in `docs/plans/<slug>/feedback/` in the format `run`
   uses, commit it on the feature branch, stop, and point to `/stepwise:replan`.
+- **The edge cases are yours, and the user sees the ones where you chose.** Of every
+  edge case ask whether the essence criterion it belongs to already settles its
+  outcome.
+  - *It does.* The edge case only makes a boundary explicit. It goes into the table.
+  - *It leaves the outcome open and you picked one.* It goes into the table and into
+    "Criteria" of the part for approval, as a choice: what happens, and what the
+    alternative was.
+  - *It belongs to no essence criterion.* That is behaviour nobody asked for: drop it.
+    When the unit cannot work without it, show it as a choice and say that no essence
+    criterion covers it.
+  - *It contradicts an essence criterion, or makes one hold in fewer cases than its
+    words say.* That is not an edge case. Either it is wrong and goes, or the essence
+    criterion is wrong, and that is the note of the rule above.
 - **Every criterion names its test.** The name of the test or subtest repeats the
   criterion in the project's naming style, so that the list of passed tests reads as
   the list of criteria. For a repository without integration tests the "Test" column
