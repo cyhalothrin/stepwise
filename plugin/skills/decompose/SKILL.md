@@ -8,7 +8,7 @@ disable-model-invocation: true
 # stepwise: decompose
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `brief.md` and
-`validation.md` in `docs/plans/<slug>/`. Without them, say so and name the command.
+`validation.md` in `docs/stepwise/<slug>/`. Without them, say so and name the command.
 
 The master plan answers five questions: which decisions the whole task rests on, which
 units the work consists of, what each takes and returns, what each must do, and in what
@@ -316,7 +316,7 @@ diff. Say what the result carries; the exact names are fixed in code by the skel
 
 1. Create the feature branch from the trunk (unless the user said the current branch is
    the integration branch) and check it out.
-2. Write `plan.md`. Commit `docs/plans/<slug>/` as a whole on the feature branch: the
+2. Write `plan.md`. Commit `docs/stepwise/<slug>/` as a whole on the feature branch: the
    brief and validation written by earlier steps are still uncommitted and belong
    here, not on the trunk.
 3. Tell the user: "The plan is written, branch `feature/<slug>` is created. Next is

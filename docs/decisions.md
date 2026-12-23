@@ -341,3 +341,41 @@ approval would have asked the user about them twice.
 
 **Cost.** Sometimes one more question before a plan is approved. The agent may take
 something for settled that the draft in fact changed slightly.
+
+## D15. `finish` can keep the plan directory
+
+accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+
+**Decision.** With `--keep-plans`, `finish` writes the design document as usual but does
+not delete the plan directory. It adds a closing line to the journal of `plan.md`, and
+that line is what makes a directory finished for every other step. Without the flag the
+directory is deleted, as before.
+
+**Replaces.** The rule that `finish` always deletes the plan directory. "Unfinished"
+directory, used to pick a task when no slug is given, had no definition.
+
+**Why.** The working plans can be needed after the task, for example to study how a run
+went, and they had to be dug out of the git history. A kept directory without a mark
+looks the same as one that `finish` has not reached yet.
+
+**Cost.** Kept plans reach the trunk with the PR and are not updated afterwards. When
+`finish` stops because of new units, the flag has to be given again on the next call.
+
+## D16. Fixed default places for the files, changed only by the project's instructions
+
+accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+
+**Decision.** Working files live in `docs/stepwise/<slug>/`, the design document in
+`docs/specs/<slug>.md`. Another place is used only when the project's `CLAUDE.md` or a
+file under `.claude/rules/` names it explicitly.
+
+**Replaces.** `docs/plans/<slug>/` for the working files. For the design document, the
+search for a place where the project already keeps such documents, with
+`docs/design/<slug>.md` as the fallback and a question when two places fit.
+
+**Why.** The maintainer wants the places to be predictable. A search gives a different
+answer in every project, and the user learns the place only when `finish` proposes it.
+
+**Cost.** A project that keeps design documents elsewhere has to say so once in its
+instructions, or it gets a second place for them. A task started in `docs/plans/` by an
+earlier version has to be moved by hand.

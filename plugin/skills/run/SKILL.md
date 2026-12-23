@@ -1,6 +1,6 @@
 ---
 name: run
-description: "Worker step of the stepwise workflow, run in a fresh session: load one unit's contract from docs/plans/<slug>/tasks/T<n>.md, check it against the current code before touching anything, build the unit part by part, stopping at the planned points when the named criteria are green, relay review findings to the user, close with a criterion-to-test summary and merge into the feature branch from the worktree on request. Stops and asks on any deviation from the plan."
+description: "Worker step of the stepwise workflow, run in a fresh session: load one unit's contract from docs/stepwise/<slug>/tasks/T<n>.md, check it against the current code before touching anything, build the unit part by part, stopping at the planned points when the named criteria are green, relay review findings to the user, close with a criterion-to-test summary and merge into the feature branch from the worktree on request. Stops and asks on any deviation from the plan."
 argument-hint: "<slug> T<n>"
 disable-model-invocation: true
 ---
@@ -33,18 +33,18 @@ of Step 2 is out. Do not enter plan mode for this. The unit's plan was approved 
 
 The plan files live on the feature branch. A fresh worktree often starts from the
 trunk or from a branch the app made, and does not have them. When
-`docs/plans/<slug>/` is not in the checkout, read the files with
-`git show feature/<slug>:docs/plans/<slug>/<file>` (take the base from the user's
+`docs/stepwise/<slug>/` is not in the checkout, read the files with
+`git show feature/<slug>:docs/stepwise/<slug>/<file>` (take the base from the user's
 message or from `git branch --list 'feature/*'`); they arrive in the working tree
 when you create the task branch in Step 3.
 
-1. `docs/plans/<slug>/plan.md`: the **Context for the worker**, the **Branches** line,
+1. `docs/stepwise/<slug>/plan.md`: the **Context for the worker**, the **Branches** line,
    your row in the **Tasks** table (what the unit depends on), your unit's card under
    **Units**, the **Root decisions** the card names, and the **Contracts** section.
    Skip the rest.
-2. `docs/plans/<slug>/tasks/T<n>.md` in full, both parts. "For approval" holds what
+2. `docs/stepwise/<slug>/tasks/T<n>.md` in full, both parts. "For approval" holds what
    the user decided, "For the worker" what was written for you; both bind you.
-3. `docs/plans/<slug>/validation.md`: only the **Decisions** section.
+3. `docs/stepwise/<slug>/validation.md`: only the **Decisions** section.
 4. Every file named in the task's **Files** table, plus the definitions of every type
    and function the unit consumes. Never build on a signature you have not read in
    this session.
@@ -100,7 +100,7 @@ What follows depends on what the check found:
   text of the note (format below) into the check and end with "Shall I write the note?".
   After the yes, do not create the task branch. Find the main checkout
   (`git worktree list`, its first line). When it is on `feature/<slug>` and clean,
-  write the note under `<main>/docs/plans/<slug>/feedback/` and commit it there with
+  write the note under `<main>/docs/stepwise/<slug>/feedback/` and commit it there with
   `git -C <main>`. When it is not, print the note in chat as ordinary markdown and tell
   the user to bring it to the master session. Either way stop and point to
   `/stepwise:replan <slug>`: the task still has no branch, so `replan` is free to send
@@ -195,7 +195,7 @@ Minor style findings get one line each, five at most.
 
 ## Step 6. Close and merge on request
 
-Write the result to `docs/plans/<slug>/tasks/T<n>.result.md`, set `status: review`,
+Write the result to `docs/stepwise/<slug>/tasks/T<n>.result.md`, set `status: review`,
 commit both, and end with the same text in chat: a summary the user can read without
 the diff. The file is what the master session has once this session is gone; `finish`
 writes the PR description and the retro from it. It is yours alone: nobody else edits
@@ -296,7 +296,7 @@ you would otherwise write is not.
 
 ## Feedback notes
 
-`docs/plans/<slug>/feedback/<YYYY-MM-DD>-T<n>-<short>.md`, short:
+`docs/stepwise/<slug>/feedback/<YYYY-MM-DD>-T<n>-<short>.md`, short:
 
 ```markdown
 ---

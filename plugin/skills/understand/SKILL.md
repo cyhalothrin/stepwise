@@ -85,7 +85,7 @@ guesswork dressed as advice.
 ## Step 4. The brief
 
 Propose the slug and show the brief in the message, about 40 lines. Write it to
-`docs/plans/<slug>/brief.md` only after the user's yes; until then the user corrects
+`docs/stepwise/<slug>/brief.md` only after the user's yes; until then the user corrects
 text in chat, not a file.
 
 ```markdown
@@ -125,7 +125,7 @@ this list will be nobody's. When the user gave rules instead of examples (thresh
 conditions, exceptions), write each rule as an example and read the list back: rules
 that affect each other show up here, long before anyone cuts the work.
 
-Gate: "Is the brief right? If so, I will write it to `docs/plans/<slug>/brief.md`; next is
+Gate: "Is the brief right? If so, I will write it to `docs/stepwise/<slug>/brief.md`; next is
 `/stepwise:validate <slug>`." On the yes, create the directory, write the file, and
 stop. Do not commit it: `decompose` creates the feature branch and commits the whole
-`docs/plans/<slug>/` there, so nothing from this workflow lands on the trunk.
+`docs/stepwise/<slug>/` there, so nothing from this workflow lands on the trunk.

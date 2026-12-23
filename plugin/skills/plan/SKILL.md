@@ -8,7 +8,7 @@ disable-model-invocation: true
 # stepwise: plan
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `plan.md` and
-`validation.md` in `docs/plans/<slug>/`. `$ARGUMENTS` names the task; with no task,
+`validation.md` in `docs/stepwise/<slug>/`. `$ARGUMENTS` names the task; with no task,
 take the first one that has no `tasks/T<n>.md` or whose file says
 `status: needs_replan` or `status: draft`, and say so. "First" is in the order of
 planning (common.md, "Root decisions"): the skeleton, then the units that own a root
@@ -157,7 +157,7 @@ part look short, and nothing is added to it to make it look thorough.
 
 ## How to show it
 
-Write the plan to `docs/plans/<slug>/tasks/T<n>.md` first, with `status: draft`, have
+Write the plan to `docs/stepwise/<slug>/tasks/T<n>.md` first, with `status: draft`, have
 it checked ("Check before showing" below), and then show it. A plan that exists only
 in chat cannot be opened in an editor, linked from a message or handed to a checker,
 and a long session can lose it. Do not commit the draft. On a correction, change the
@@ -171,7 +171,7 @@ In chat show, in this order:
 3. **Why**;
 4. the part "For approval", whole;
 5. one line about the worker's part with a link to the file: "For the worker: 3 parts,
-   2 stops, the criteria table — [tasks/T2.md](docs/plans/<slug>/tasks/T2.md)".
+   2 stops, the criteria table — [tasks/T2.md](docs/stepwise/<slug>/tasks/T2.md)".
 
 Render it as ordinary markdown: headings, lists, tables. Never wrap the plan in a code
 fence; the app would show raw text instead of a document. Fences are fine for code,
@@ -180,7 +180,7 @@ worker's part, show that section too.
 
 ## File format
 
-`docs/plans/<slug>/tasks/T<n>.md`:
+`docs/stepwise/<slug>/tasks/T<n>.md`:
 
 ````markdown
 ---
@@ -311,7 +311,7 @@ task lint
 - **The essence criteria from the unit's card come first, word for word.** Edge cases
   follow the one they belong to. Nothing here may contradict the essence. If reading
   the code shows an essence criterion or a contract is wrong, do not fix it quietly in
-  the task plan: write a note in `docs/plans/<slug>/feedback/` in the format `run`
+  the task plan: write a note in `docs/stepwise/<slug>/feedback/` in the format `run`
   uses, commit it on the feature branch, stop, and point to `/stepwise:replan`.
 - **The edge cases are yours, and the user sees the ones where you chose.** Of every
   edge case ask whether the essence criterion it belongs to already settles its
@@ -395,7 +395,7 @@ Act on the findings once:
   or either side could, do not fit the draft to the neighbour: put the mismatch under
   "Questions" with your recommendation. Do not edit the neighbour's plan here. When the
   user's answer changes it, write a note that names that unit in
-  `docs/plans/<slug>/feedback/`, in the format `run` uses, commit it together with this
+  `docs/stepwise/<slug>/feedback/`, in the format `run` uses, commit it together with this
   plan, and point to `/stepwise:replan`.
 - **A choice** (checks 1 and 2): do not settle it. Move it to where the user sees it:
   the edge case into "Criteria" of the part for approval, the item into "Decisions".

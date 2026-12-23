@@ -89,9 +89,10 @@ one place is small; several layers, consumers or stages are not.
    write the question down for `validate`.
 5. **Plans are frozen once approved, and each file has named editors.**
    - `plan.md`: written by `decompose`; changed by `replan`; `finish` adds tasks that
-     come out of the whole review; `plan` may split the one unit it is planning, and brings
-     its card in line with a departure the user approved. Each of these asks first
-     and adds a line to the journal.
+     come out of the whole review, and the closing line when the plans are
+     kept; `plan` may split the one unit it is planning, and brings its card in line with
+     a departure the user approved. Each of these asks first and adds a line to the
+     journal.
    - `tasks/T<n>.md`: written by `plan`, as an uncommitted draft before the approval
      and committed after it. After approval its content changes only
      through `replan`: a small correction is made there, a larger one sends the unit
@@ -225,7 +226,7 @@ Nothing from this workflow lands on the trunk directly.
 - **Trunk**: `master` or `main`, or another branch the user names when `decompose`
   asks. Only the finished feature branch goes there, through a PR, in `finish`.
 - **Feature branch** `feature/<slug>`: created by `decompose` from the trunk. It holds
-  `docs/plans/<slug>/` and receives every task branch as it is approved. The master
+  `docs/stepwise/<slug>/` and receives every task branch as it is approved. The master
   session works on it.
 - **Task branches** `stepwise/<slug>/T<n>`: created by `run`, which settles the base
   when it starts: the feature branch when everything the task depends on is merged,
@@ -245,7 +246,7 @@ Everything lives in the project repository, on the feature branch, so any sessio
 worktree can read it:
 
 ```
-docs/plans/<slug>/
+docs/stepwise/<slug>/
   brief.md          understand: what and why, criteria of the whole task, no code knowledge
   validation.md     validate: what the code says, kinds of work, pattern catalog, decisions
   plan.md           decompose: context, root decisions, units with contracts and essence criteria, order, log
@@ -265,21 +266,33 @@ has a line that names it and says how it was settled; the note file itself is ne
 edited after it is written.
 
 These files are working material. `finish` compiles what is worth keeping into one
-design document, criteria included, and deletes the directory.
+design document, criteria included, and deletes the directory, or closes it and leaves
+it in place when run with `--keep-plans`.
+
+**Where the files go.** Paths are counted from the root of the repository. By default
+the working files live in `docs/stepwise/<slug>/` and the design document that `finish`
+writes is `docs/specs/<slug>.md`. Another place is used only when the project's
+`CLAUDE.md` or a file under `.claude/rules/` names it explicitly for these files; check
+both before the first read or write. Then read every `docs/stepwise/` in the skills as
+that place.
 
 `<slug>` is a short kebab-case name proposed with the brief and confirmed by the user.
-When a command is given without a slug and exactly one `docs/plans/*/` directory is
-unfinished, use it and say so; otherwise ask.
+When a command is given without a slug and exactly one `docs/stepwise/*/` directory is
+unfinished, use it and say so; otherwise ask. A directory is finished when the journal in
+its `plan.md` has a line with `/stepwise:finish: closed`; every task being `done` is not
+enough. When the user names the slug of a finished directory, say that it is closed and
+ask before changing anything in it.
 
-Looking into `docs/plans/` for state and `docs/glossary.md` for vocabulary is allowed in
+Looking into `docs/stepwise/` for state and `docs/glossary.md` for vocabulary is allowed in
 every step, including `understand`. Those are not the code.
 
 ## Standing remarks
 
 Some of what the user says during a task holds beyond it: "we never store a derived
-amount", "ask me for the volume before you propose a batch size". `finish` deletes the
-plan directory, and session memory belongs to one machine, so a remark kept in either
-has to be made again in the next task. Such a remark goes into the repository.
+amount", "ask me for the volume before you propose a batch size". `finish` normally
+deletes the plan directory, no later task reads one that was kept, and session memory
+belongs to one machine, so a remark kept in either has to be made again in the next
+task. Such a remark goes into the repository.
 
 There are three kinds, each with its place:
 

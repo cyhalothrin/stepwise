@@ -1,13 +1,16 @@
 ---
 name: finish
-description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (stubs included), look back at the cut and offer the user's standing remarks as project rules, each through its own yes, compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/plans/<slug>/, and open the PR. Accepted review findings become new units, not inline fixes."
-argument-hint: "<slug>"
+description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (stubs included), look back at the cut and offer the user's standing remarks as project rules, each through its own yes, compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/stepwise/<slug>/ (kept with --keep-plans), and open the PR. Accepted review findings become new units, not inline fixes."
+argument-hint: "<slug> [--keep-plans]"
 disable-model-invocation: true
 ---
 
 # stepwise: finish
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Run on the feature branch.
+
+With `--keep-plans` in `$ARGUMENTS`, or when the user asks for it in words, the plan
+directory stays in the repository; only the end of Part 6 changes.
 
 Everything before this step judged one unit at a time. This step judges the whole:
 does the merged result do what the brief asked, and is what we leave behind in the
@@ -117,10 +120,8 @@ The working artifacts have done their job. What outlives the initiative is the
 reasoning: why this was built, what was decided and why, how it is shaped, what was
 left out. Compile that into **one** document.
 
-Location: where the project keeps its documentation about design. Look for an existing
-`docs/design/`, `docs/adr/`, `design-docs/`, or a service's own `docs/` directory the
-change touched; use the convention you find. Default to `docs/design/<slug>.md`. Ask
-if two places look equally right.
+Location: `docs/specs/<slug>.md`, unless the project's instructions name another place
+(common.md, "Where the files go").
 
 As ordinary markdown, as long as the content needs; show it, then write after the
 yes:
@@ -171,9 +172,13 @@ the description, the reverse is not true. For every unit include its essence cri
 include the edge cases too, since there the criteria are the specification. Leave out process:
 statuses, stops, who approved what.
 
-In the same commit, delete `docs/plans/<slug>/` entirely. Say that this is what the
-commit does before making it. Part 7 is written from the task results
-(`tasks/T<n>.result.md`): read them all before this commit removes them.
+In the same commit, delete `docs/stepwise/<slug>/` entirely. With `--keep-plans`, delete
+nothing there; instead append to the **Journal** in `plan.md`, with the words after the
+date exactly as here in any language:
+`- <date> /stepwise:finish: closed, design document <path>`. Before making the commit,
+say which of the two it does; when the plans stay, say too that they reach the trunk
+with the PR. Part 7 is written from the task results
+(`tasks/T<n>.result.md`): read them all before this commit.
 
 ## Part 7. Pull request
 

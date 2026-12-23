@@ -17,11 +17,11 @@ are merged (`git branch --merged feature/<slug>`). For every task:
 
 - **No branch, or the branch is merged**: the header in the checkout is current.
 - **A branch that is not merged**: the worker changes the status there, so read the
-  header from the branch tip, `git show stepwise/<slug>/T<n>:docs/plans/<slug>/tasks/T<n>.md`.
+  header from the branch tip, `git show stepwise/<slug>/T<n>:docs/stepwise/<slug>/tasks/T<n>.md`.
   The copy in the checkout still says `planned` and is stale.
 
 Notes are found the same way: `feedback/` in the checkout plus
-`git ls-tree --name-only stepwise/<slug>/T<n> docs/plans/<slug>/feedback/` on every
+`git ls-tree --name-only stepwise/<slug>/T<n> docs/stepwise/<slug>/feedback/` on every
 unmerged branch. A note is open until the journal in `plan.md` names it.
 
 Print one table as ordinary markdown and nothing else around it:

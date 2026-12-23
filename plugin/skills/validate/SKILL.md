@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # stepwise: validate
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Input: `docs/plans/<slug>/brief.md`.
+Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Input: `docs/stepwise/<slug>/brief.md`.
 Without it, say so and point to `/stepwise:understand`.
 
 Now read the code. The brief is the user's intent; this step finds where the codebase
@@ -103,7 +103,7 @@ mode is enough", say that too; the pipeline is not obligatory once the code is k
 
 ## Step 6. Write validation.md
 
-After the user answers, write `docs/plans/<slug>/validation.md` with these sections
+After the user answers, write `docs/stepwise/<slug>/validation.md` with these sections
 under these headings, since later steps look them up: **"Kinds of
 work"**, **"Patterns"**, **"Facts"** (what the code says and what the data contains), and a **"Decisions"** section with one line per decision and the
 reason. These bind `decompose` and every task plan.

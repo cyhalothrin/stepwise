@@ -126,7 +126,8 @@ Back in the master session:
 ```
 /stepwise:status <slug>             status table, merging the tasks that wait at review
 /stepwise:replan <slug>             going through workers' notes and your remarks, plan changes with permission
-/stepwise:finish <slug>             check of the whole, review of the whole, standing remarks, design doc, PR
+/stepwise:finish <slug>             check of the whole, review of the whole, standing remarks, design doc, PR;
+                                    add --keep-plans to leave the plan directory in place
 ```
 
 Only `understand` can trigger by itself, on phrases like "let's plan this". The other
@@ -194,7 +195,7 @@ goes to the trunk, through a PR in `finish`.
 ## Artifacts
 
 ```
-docs/plans/<slug>/
+docs/stepwise/<slug>/
   brief.md  validation.md  plan.md  tasks/T1.md  tasks/T1.result.md …  feedback/*.md
 ```
 
@@ -204,8 +205,13 @@ the status in their own `tasks/T<n>.md`, write the result to `tasks/T<n>.result.
 `feedback/`, all on the branch of their task. Until that branch is merged, the current
 status and notes are read from it. A note is closed when the journal in `plan.md` has a
 line with its name and the decision. `finish` compiles the brief, the decisions, the
-design and the criteria with their test names into one design document where the project
-keeps such documents (by default `docs/design/<slug>.md`), and deletes the directory.
+design and the criteria with their test names into one design document,
+`docs/specs/<slug>.md`, and deletes the directory. With `--keep-plans` the directory
+stays, marked as closed in the journal of `plan.md`.
+
+Both places are defaults. To use others, name them in the project's `CLAUDE.md` or in a
+file under `.claude/rules/`, for example: "stepwise keeps its working files in
+`work/plans/<slug>/` and writes the design document to `docs/design/<slug>.md`".
 
 ## Remarks that outlive a task
 
