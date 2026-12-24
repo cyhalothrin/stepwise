@@ -1,0 +1,19 @@
+---
+paths:
+  - "plugin/**"
+---
+
+# What the plugin deliberately does not do
+
+Each line below is an absence: something left out or removed on purpose. An absence is not visible in the plugin's text, so an edit that improves a skill can bring it back without noticing. That is the only reason these are listed here. What the plugin does is written in the skills, and `docs/decisions.md` keeps the full history under the same numbers: what was decided, what it replaced, why, and what it costs.
+
+These are current decisions, not invariants. Each was introduced to fix a specific failure, noted next to it. Do not change one as a side effect of another edit. When a task conflicts with one, or you see a better design, raise it before editing: which decision, why it exists, what would replace it and what that costs. Proposals to change them are welcome.
+
+- **D1. No reviewer → coder loop.** Review findings go to the user, who picks what to fix. A reviewer told to find gaps finds some in sound code, and chasing them produces hacks. The check of a task plan before it is shown (D10) stays inside this: it runs once and does not judge style or design.
+- **D2. No line counts** as a limit, target or estimate in any step. An early version had a cap, and it made the planner cut one algorithm into two tasks.
+- **D3. No automatic advance** to the next step. The user types every command, so a wrong direction costs one message.
+- **D4. Workers never edit `plan.md`.** Units run in parallel on separate branches, and a shared file would conflict at every merge.
+- **D5. Approved criteria change only through `replan`.** A worker who could adjust them would fit the expectations to the code.
+- **D13. The plugin does not own code architecture.** Layout, naming and layering come from the existing code or from the project's architecture skill. A proposal to have the plugin check them was turned down as not its job.
+
+A new decision gets a line here only when it is an absence of this kind. One that adds something to the plugin is recorded in `docs/decisions.md` and is not repeated here.
