@@ -315,7 +315,7 @@ review, not by the plugin.
 
 ## D14. A contract mismatch is corrected in the draft only when the draft is wrong
 
-accepted · in the plugin after 0.5.0 · recorded 2026-12-22
+accepted · in the plugin since 0.5.0 · recorded 2026-12-22
 
 **Decision.** This narrows D10 in two places.
 
@@ -344,7 +344,7 @@ something for settled that the draft in fact changed slightly.
 
 ## D15. `finish` can keep the plan directory
 
-accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+accepted · in the plugin since 0.5.0 · recorded 2026-12-23
 
 **Decision.** With `--keep-plans`, `finish` writes the design document as usual but does
 not delete the plan directory. It adds a closing line to the journal of `plan.md`, and
@@ -363,7 +363,7 @@ looks the same as one that `finish` has not reached yet.
 
 ## D16. Fixed default places for the files, changed only by the project's instructions
 
-accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+accepted · in the plugin since 0.5.0 · recorded 2026-12-23
 
 **Decision.** Working files live in `docs/stepwise/<slug>/`, the design document in
 `docs/specs/<slug>.md`. Another place is used only when the project's `CLAUDE.md` or a
