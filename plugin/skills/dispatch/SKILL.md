@@ -7,10 +7,10 @@ disable-model-invocation: true
 
 # stepwise: dispatch
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. `$ARGUMENTS` is the slug and
-sometimes more: how many units to work on at once, or a remark when this is called
-again. Inputs: `brief.md` and `validation.md` in `docs/stepwise/<slug>/`. Without them,
-name the missing file and its command.
+Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first, then `glossary.md` next to it.
+`$ARGUMENTS` is the slug and sometimes more: how many units to work on at once, or a
+remark when this is called again. Inputs: `brief.md` and `validation.md` in
+`docs/stepwise/<slug>/`. Without them, name the missing file and its command.
 
 You run the steps the user would otherwise start by hand: `decompose`, `plan`, `run`,
 and `status` and `replan` when they are needed. The skills are used as they are, so the
@@ -20,7 +20,7 @@ yourself.
 
 Ask the user about what matters, and settle the rest yourself. Silence is not the goal:
 a choice made for them without a word, which they would have made otherwise, costs a
-rework. Name what settles a choice, or ask.
+rework. When you are not sure, ask; the glossary says what "not sure" means here.
 
 ## In place of the user
 
@@ -35,7 +35,7 @@ the user something, waits, or names the next command, this holds instead:
 | `plan`, `run` | something wrong in `plan.md`, found before the unit has a branch | it commits nothing and returns the text of the note. Before the yes you correct `plan.md`, have the plans it touches written again, and what touches something approved goes into the message. After the yes it is a note as in Step 3 |
 | `run` | a planned stop; the look at the joined parts | it commits, records what was seen and goes on |
 | `run` | "What do we fix?" after the review | the worker decides each finding itself, once: fixes it or leaves it with a reason. All of them, with the answers, go into its result file under **Review**, "none" included. The fixes are not reviewed again |
-| `run` | a stop-and-ask trigger; a choice the plan does not have, when the worker cannot name what settles it: returning costs the user nothing; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
+| `run` | a stop-and-ask trigger; a choice the plan does not have, when the worker is not sure of it in the sense of `references/glossary.md` under the plugin root: returning costs the user nothing; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
 | `run` | what to do with the branch | it leaves the unit at `review` and returns to you |
 | `status` | "Merge T2?" | you merge |
 | `status` | a merge conflict | the worker merges the feature branch into its own, resolves the conflict there and verifies the unit again |
@@ -73,16 +73,20 @@ is cheap to settle now and stops the work later.
 ## Step 2. One message before code
 
 Give all the plans and the approved documents to one more read-only subagent with a
-fresh context and this section. Whoever wrote a plan reads into it what they meant, and
-nobody has yet looked at the plans together. It does two things.
+fresh context, with this section and the glossary. Whoever wrote a plan reads into it
+what they meant, and nobody has yet looked at the plans together. It does three things.
 
 **It walks through the running system**: the first start after the release, an ordinary
 hour, a failure and a restart, what people do by hand. At each step it says how many
 times a thing runs, how much it reads and how much it holds in memory, with the volumes
 from the documents. A figure they do not have is named as unknown, not invented.
 
-**It sorts** every decision, departure, question and chosen edge case of the plans. The
-user is asked when at least one of these holds:
+**It lists what the plans take for granted**: every statement they rest on that neither
+the documents nor the code make, and every line they rely on that can be read in two
+ways.
+
+**It sorts** all of that, and every decision, departure, question and chosen edge case of
+the plans. The user is asked when at least one of these holds:
 
 - Neither the documents nor the code give the answer, and the options differ in a way
   the user or a consumer will notice: other data, other behaviour on a failure, another
@@ -95,10 +99,10 @@ user is asked when at least one of these holds:
 - There is a better way to the goal than the approved one. Say what it gains and costs.
 - Only the user knows the answer, or has to do something first.
 
-Do not go by how sure you feel. A choice is decided without the user only when you can
-name what settles it: a line of a document, a place in the code, or that every option
-gives the user the same result. Return that with each choice. When you cannot name it,
-ask.
+A choice is decided without the user only when none of these holds and you can name what
+settles it, as the glossary says under "Not sure". Return that with the choice. An
+approved document settles a choice and not its price: the condition about the price holds
+for approved decisions all the same.
 
 Check what the subagent brings against the documents and the code, what it names as
 settling a choice included, then write the message yourself:
@@ -180,8 +184,8 @@ Then end with one message:
 ## Called again, or compacted
 
 Everything this session has to know is in the files: the plans, the statuses, the notes,
-the journal. When its context was compacted, read `common.md` again and go on from the
-files, not from memory; the workers that are still running are yours.
+the journal. When its context was compacted, read `common.md` and the glossary again and
+go on from the files, not from memory; the workers that are still running are yours.
 
 When the user calls you again, a `plan.md` that is not committed on the feature branch
 never got the yes: plan the units that have no task file and go to Step 2.

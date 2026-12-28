@@ -452,9 +452,12 @@ conditions hold for something that came up in the code, most often when somethin
 approved does not hold, or a new fact opens a better way that would change it.
 
 A choice is made without them only when the agent can name what settles it: a line of a
-document, a place in the code, or that every option gives the user the same result.
-"How sure are you" is not the test: an agent has no gauge to read it from, and it does
-not feel unsure about what it assumed without noticing. A named source can be checked.
+document that reads only one way, a place in the code, or that every option gives the
+user the same result. "How sure are you" is not the test: an agent has no gauge to read
+it from, and it does not feel unsure about what it assumed without noticing. A named
+source can be checked. For the choices nobody noticed, a subagent that did not write the
+plans lists what they take for granted before anything is sorted. The definition of "not
+sure" is in `references/glossary.md`, and for now only `dispatch` refers to it.
 
 The skills themselves are not changed for this. One table in `dispatch` says what stands
 in place of each of their questions. In particular the worker answers the findings of its

@@ -281,6 +281,7 @@ plugin/
   .claude-plugin/plugin.json
   skills/{understand,validate,decompose,plan,run,dispatch,status,replan,finish}/SKILL.md
   references/common.md        shared rules: units of attention, criteria, joining the parts, branches
+  references/glossary.md      words that must mean the same to every agent; read by dispatch
 ```
 
 ## Where the ideas come from
