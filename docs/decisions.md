@@ -379,3 +379,62 @@ answer in every project, and the user learns the place only when `finish` propos
 **Cost.** A project that keeps design documents elsewhere has to say so once in its
 instructions, or it gets a second place for them. A task started in `docs/plans/` by an
 earlier version has to be moved by hand.
+
+## D17. The core names no language, framework or architecture
+
+accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+
+**Decision.** The skills and `common.md` contain no terms of one architecture, no file
+names or commands of one language and no tools of one ecosystem. Kinds of work are told
+apart by what proves their result: examples on data, examples against the engine that
+executes the code, what passes the border with another system, a scenario of connected
+parts, a run the user can watch. A criterion is proven by a named test, or by the check
+its row names where the project has no test for such a thing; `run` accepts both.
+
+What is specific to a stack lives in skills: the project's own, or a companion plugin
+that depends on stepwise. `validate` finds those that apply and names them in
+`validation.md`; the later steps load them from there. stepwise does not know which
+companions exist and works without any.
+
+**Replaces.** Kinds of work, criteria, contracts and examples written in the terms of a
+hexagonal Go service: pure core, port, adapter, repository, application shell, table
+tests.
+
+**Why.** The only example in a prompt becomes its template. In a project of another
+shape the plan is pulled towards layers that the project does not have. A rule that a
+consumer declares a small interface for its dependency also prescribed an architecture,
+against D13.
+
+**Cost.** The rules of the core are more abstract, and the planner has to translate them
+into the terms of the project. Without a companion a Go service gets less specific
+advice than before. A companion can fall behind the core, since it refers to the core's
+sections by name.
+
+## D18. No required way of joining the parts
+
+accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+
+**Decision.** `plan.md` says after which unit the parts first work together and what the
+user runs or opens to see it. The way is proposed by `decompose` and approved with the
+plan: the path already runs, one thin case first, joined by the last unit, or a way
+described by a skill for the stack. A skeleton on stubs can be one of those.
+
+`plan.md` lists the temporary code, each piece with the task that removes it.
+
+This changes the order of planning in D6, which began with the skeleton: a plan is
+written after the plans it takes a definition or a name from. The plan of the unit that
+first writes a contract in code fixes its names and writes them into `plan.md`.
+
+**Replaces.** The rule that a new path starts with a skeleton, with a stub file in place
+of every unit. It had been in the plugin without an entry here.
+
+**Why.** The rule was never asked for; it came with a generated text and stayed. It
+carries over badly: replacing a stub file without touching its callers works where files
+of one package are interchangeable, and fails where code is imported by file name. A
+skeleton also proves the wiring and not the contracts: a stub returns whatever its
+author imagined, so a contract that cannot be met by the real data passes it. One real
+case fails on such a contract in the first unit.
+
+**Cost.** With one thin case first, the first unit is larger and mixes kinds of work, and
+fewer units can run in parallel until it is merged. The planner has one more choice to
+make and the user one more thing to approve.

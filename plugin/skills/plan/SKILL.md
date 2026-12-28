@@ -10,9 +10,9 @@ disable-model-invocation: true
 Read `${CLAUDE_PLUGIN_ROOT}/references/common.md` first. Inputs: `plan.md` and
 `validation.md` in `docs/stepwise/<slug>/`. `$ARGUMENTS` names the task; with no task,
 take the first one that has no `tasks/T<n>.md` or whose file says
-`status: needs_replan` or `status: draft`, and say so. "First" is in the order of
-planning (common.md, "Root decisions"): the skeleton, then the units that own a root
-decision, then the rest as the table lists them. A `needs_replan` file is rewritten from the current
+`status: needs_replan` or `status: draft`, and say so. "First" is by the line **Order of
+planning** in `plan.md`; without that line, the units that own a root decision and then
+the rest as the table lists them. A `needs_replan` file is rewritten from the current
 `plan.md`, not patched. So is a `draft` that a session left behind when it ended
 before the approval: nobody approved it, and the code may have moved since.
 
@@ -27,8 +27,9 @@ that reads the code in depth and decides how the unit is built inside.
 ## What to read
 
 1. `plan.md`: the context, the unit's card, the root decisions the card names, the
-   contracts, the criteria of the whole task it answers for.
-2. `validation.md`: the decisions and the patterns the unit touches.
+   contracts, "Joining the parts", the criteria of the whole task it answers for.
+2. `validation.md`: the decisions, the patterns the unit touches, and the skills named
+   under "Kinds of work"; load those.
 3. **The task plans of the neighbours**, when they exist: `tasks/T*.md` of every unit
    this one consumes and every unit that consumes it. The contract line in `plan.md`
    is a signature; the neighbour's plan says what it means.
@@ -51,7 +52,7 @@ Write a note, commit it on the feature branch, stop, and point to `/stepwise:rep
 
 ## Parts and stops
 
-Decide the parts the unit consists of inside: for a pure core, typically the data it
+Decide the parts the unit consists of inside: for a set of rules, typically the data it
 prepares, the things it derives, the decision, the checks on the decision. Parts are
 built in an order where each stands on the previous ones and can be shown working.
 
@@ -73,15 +74,17 @@ one of two, with your recommendation:
 - **A split into two tasks** along a seam you can now name, when the second half only
   adds beside the first and has criteria of its own. Check it the way `decompose`
   checks a cut: one owner per criterion, no rewriting of the first half. The first
-  half must satisfy the unit's contract on its own, because it is the one that
-  replaces the stub; if the contract cannot hold until the second half exists, this
-  is not a seam, use stops.
+  half must satisfy the unit's contract on its own, because other units rely on it from
+  its merge on; if the contract cannot hold until the second half exists, this is not a
+  seam, use stops.
 
   Show the split as part of this gate: the two cards, each with its own essence
   criteria taken from the original card, nothing lost and nothing added. On the yes,
   in `plan.md`: the first half keeps the number T<n>, the second takes the next free
-  number; replace the card with the two; add the row; update **Contracts**,
-  "Depends on" and "Parallel with" of every unit that named T<n>; add a journal line.
+  number; replace the card with the two; add the row; update **Contracts**, "Depends on"
+  and "Parallel with" of every unit that named T<n>; update **Order of planning**, the
+  temporary code that T<n> was to remove, and the owners of root decisions; add a
+  journal line.
   Then plan the first half now and the second with its own call.
 
 ## Two readers, two parts
@@ -121,7 +124,9 @@ What goes into the part for approval:
 - **Departures from the card.** Where the plan differs from the unit's card in
   `plan.md`: a boundary that moved, a shared file, a relation to other code that turned
   out different. An essence criterion or a contract is never a departure: a wrong one
-  is a note and a `replan` (see "Criteria" below). On the yes, make the same change in
+  is a note and a `replan` (see "Criteria" below). The names of a contract that this
+  unit is the first to write in code are not a departure either: `plan.md` holds them as
+  provisional, and this plan fixes them. On the yes, make the same change in
   the card and add a journal line, so that the card and the task plan do not disagree.
 - **Questions.** What you could not decide, with your recommendation. The plan is
   approved after they are answered; the answers become decisions.
@@ -241,8 +246,8 @@ Edge cases where I chose the behaviour:
 
 | File | Action |
 |---|---|
-| `…/discount_matcher.go` | new: … |
-| `…/discount_matcher_stub.go` | delete: the stub from T1 |
+| `<path>` | new: … |
+| `<path>` | delete: <the temporary code from T1> |
 
 ### Details
 
@@ -264,8 +269,8 @@ Edge cases where I chose the behaviour:
 
 | # | Criterion | Test |
 |---|---|---|
-| 1 | <essence 1 from plan.md, word for word> | `TestMatch/applies_by_category` |
-| 2 | <edge case of essence 1> | `TestMatch/category_matches_two_discounts` |
+| 1 | <essence 1 from plan.md, word for word> | <the test's name, in this project's style> |
+| 2 | <edge case of essence 1> | <…> |
 
 **Part 2. <name>**
 
@@ -282,15 +287,16 @@ Part 2 is the last one: it ends in the closing summary, criteria 3–6.
 ### Verification
 
 ```bash
-go test ./internal/…/services/... -run TestMatch -v
-task lint
+<the project's command that runs the tests of this unit>
+<the project's lint command>
 ```
 
 ### Boundaries
 
-- We touch: <packages>
-- We do not touch: <packages and reasons>
-- Kind of work: <pure core: imports only the standard library and the dto>
+- We touch: <modules or directories>
+- We do not touch: <the same, with reasons>
+- Kind of work: <its name in validation.md, and what code of this kind does not use here:
+  for rules proven on data, no storage, network or clock>
 ````
 
 ### Header keys
@@ -328,8 +334,9 @@ task lint
     criterion is wrong, and that is the note of the rule above.
 - **Every criterion names its test.** The name of the test or subtest repeats the
   criterion in the project's naming style, so that the list of passed tests reads as
-  the list of criteria. For a repository without integration tests the "Test" column
-  says how it is checked instead: the query to read, the dry-run figure to compare.
+  the list of criteria. Where the project has no way to test a criterion (a query with
+  no engine to run it, a screen nobody renders in tests), the "Test" column says how it
+  is checked instead: the query to read, the dry-run figure to compare, the page to open.
 - **Expected results are part of the criterion.** Say what the outcome is, not only
   that there is one. The worker will copy these expectations into tests and may not
   change them.
@@ -337,12 +344,15 @@ task lint
   discovered during implementation go into a `feedback/` note and come back through
   `replan`. This is the rule that stops review loops from manufacturing scope.
 
-## Stubs
+## Temporary code
 
-When the unit is the skeleton, list the stub files it creates, one per later unit:
-the exact names and signatures from **Contracts**, and what each returns. When the unit
-replaces a stub, the "Files" table says which file it deletes, and the real file
-declares the same names. See "Stubs" in common.md.
+When the unit leaves temporary code for later units (common.md, "Joining the parts"),
+list each piece under "Details": where it is, what it does instead of the real thing,
+which task removes it. A piece that the list in `plan.md` does not have is added there
+with the yes. When the unit replaces temporary code, the "Files" table says what is
+deleted, and "Details" say how the callers reach the real thing: unchanged, or which of
+them change. How this is done in one language or another is described by the skill named
+in `validation.md`, or follows from the code.
 
 ## Check before showing
 
@@ -370,10 +380,12 @@ Ask for exactly five checks:
    line and is true there. A statement that rests on a mock-up, on a neighbour's plan
    or on a line of `validation.md` and was not looked up in the code is reported.
 4. **Contracts.** Names, signatures and what a result carries match "Contracts" in
-   `plan.md` and the plans of the neighbouring units, in both directions.
-5. **Coverage.** Every essence criterion of the card has a row with a test and an
-   expected result. Every difference from the card is named under "Departures from the
-   card".
+   `plan.md` and the plans of the neighbouring units, in both directions. Where this
+   unit is the first to write a contract in code, its names replace the provisional ones
+   in `plan.md`, and only what the result carries is compared.
+5. **Coverage.** Every essence criterion of the card has a row with an expected result
+   and a test, or a check where the project has no test for it. Every difference from the
+   card is named under "Departures from the card".
 
 What `validation.md`, a root decision, the card or "Contracts" of `plan.md` already
 settles, and the draft only follows, is not a finding under checks 1, 2 and 5. Where
@@ -418,12 +430,13 @@ agent". Do not read the draft over yourself and call that the check.
 Show the plan, ask "Do we approve the plan of T<n>?". On the yes, set
 `status: planned` in the file, commit it on the feature branch, and say what comes
 next. A draft is never committed: without the yes it stays in the working tree as it
-is. When the plan has departures from the card, the same commit changes the card in
-`plan.md` and adds a journal line.
+is. The same commit brings `plan.md` in line, with a journal line: the card when the plan
+departs from it, **Contracts** when the plan fixes their names, the list of temporary
+code when the plan adds to it.
 
 > T3 is written. The next plan: `/stepwise:plan <slug> T4`. When all the plans are ready,
 > start every unit in a new session: `/stepwise:run <slug> T1`, parallel ones
 > in separate worktrees.
 
-The next plan is the next one in the order of planning (common.md, "Root decisions").
+The next plan is the next one in the line **Order of planning** of `plan.md`.
 The user may reorder or skip tasks; follow them.

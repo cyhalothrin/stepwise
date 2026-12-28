@@ -17,9 +17,9 @@ Four mechanisms fight that.
 
 - **Every step ends with the user's approval**, so a wrong direction costs one message.
 - **Work is cut into units of attention**, not into amounts of code. A unit is one kind
-  of work, verified one way, in one place: a pure piece of logic, one adapter, the
-  orchestration around ports, the application shell. The user holds one question in
-  their head per unit.
+  of work, verified one way, in one place: a set of rules, the code that talks to one
+  outside system, the code that connects the parts, the thing that starts. The user
+  holds one question in their head per unit.
 - **Behaviour is agreed in words before code and then seen in tests.** Each unit has a
   short list of criteria; the tests carry their names. What is proven by a named test
   does not need a line-by-line read of the diff.
@@ -90,9 +90,10 @@ one place is small; several layers, consumers or stages are not.
 5. **Plans are frozen once approved, and each file has named editors.**
    - `plan.md`: written by `decompose`; changed by `replan`; `finish` adds tasks that
      come out of the whole review, and the closing line when the plans are
-     kept; `plan` may split the one unit it is planning, and brings its card in line with
-     a departure the user approved. Each of these asks first and adds a line to the
-     journal.
+     kept; `plan` may split the one unit it is planning, brings its card in line with
+     a departure the user approved, writes down the final names of the contracts its unit
+     is the first to put into code, and adds the temporary code its unit leaves to the
+     list. Each of these asks first and adds a line to the journal.
    - `tasks/T<n>.md`: written by `plan`, as an uncommitted draft before the approval
      and committed after it. After approval its content changes only
      through `replan`: a small correction is made there, a larger one sends the unit
@@ -120,14 +121,19 @@ A unit of attention is what one task builds. It passes three checks, all visible
 the user in the plan:
 
 - **One kind of work.** The kinds come from the repository itself; `validate` lists
-  them. In a hexagonal Go service they are usually: pure core logic, one adapter,
-  orchestration around ports, the application shell. Ports and dto are contracts
-  written as code; in a new path the skeleton writes them.
-- **One way of verification.** Table tests without doubles, a statement of what a
-  query selects, tests with doubles for the ports, a command that runs the binary. A
-  task that needs two ways holds two units.
-- **One place.** For a pure core this is mechanical: it imports the standard library
-  and the dto, nothing else.
+  them under the names this project uses. This plugin has no architecture of its own,
+  so it tells kinds apart by what proves their result (the table under "Criteria").
+- **One way of verification.** Examples on data, a statement of what a query selects,
+  a scenario with substitutes for the neighbours, a run the user can watch. A task
+  that needs two ways holds two units. What counts is how this project proves it: a
+  request through a whole page against the test database is one way, although it
+  touches several rows of that table.
+- **One place.** The code of a unit sits together, and what it may use follows from its
+  kind: rules that are proven on data alone do not reach for storage, the network, the
+  clock or a framework.
+
+Declarations that two units share (types, signatures, the schema of a message) are not
+a unit. The first unit built that needs them writes them.
 
 `decompose` treats a unit as a closed box: what it takes, what it returns, what it must
 do. It does not look inside and never cuts inside. The inside is designed in `plan`,
@@ -135,6 +141,18 @@ by the planner who has read the code in depth; if the box turns out too large, t
 where it is given stops or split, with knowledge instead of a guess. The one exception
 is the root decisions below: they do not belong to one box, so `decompose` reads the
 code along them in depth.
+
+## Skills for the stack
+
+What is specific to a language, a framework or an architecture is not in this plugin.
+It comes from the code and from skills: the project's own ones, or a companion of
+stepwise written for one stack. `validate` finds those that apply and names them in
+`validation.md`, in the line **Skills** under "Kinds of work".
+
+Every step that cuts, plans or builds a unit loads the skills named there before it
+starts. They make the rules here concrete and lift none of them. When one is not
+available in the session, say so in one line and go on: the rules here are enough to
+work by. Where a skill and the code disagree, follow the code and tell the user.
 
 ## Root decisions
 
@@ -153,9 +171,12 @@ a guess.
 - A task plan refers to a root decision by its number and does not restate it. A
   planner or a worker who finds one wrong, or who needs a decision of the same weight
   that `plan.md` does not have, stops and writes a note.
-- Plans are written in this order: the skeleton, then the units that own a root
-  decision, then the rest. The owner's plan turns the decision into exact definitions
-  that the other plans refer to.
+- A plan is written after the plans it takes something from: the exact definition of a
+  root decision, which its owner's plan gives, or the names of a contract, which the
+  plan of the unit that first writes it in code fixes and puts into "Contracts". Among
+  the units that wait for nothing, owners of root decisions go first. When two units
+  wait for each other, the owner goes first and fixes the names between them as well.
+  `plan.md` holds the result in the line **Order of planning**.
 
 ## Criteria: specification by example
 
@@ -167,20 +188,21 @@ grew from. Two levels:
   the unit is for. Proposed by the planner in `decompose`, corrected by the user. The
   range is an observation, not a quota: rules are never folded together to fit it.
 - **Full criteria**, in the task plan: the essence ones word for word plus edge cases.
-  They may not contradict the essence. Each names the test that proves it. An edge
-  case follows from an essence criterion when the criterion already settles its
-  outcome. Where the criterion leaves the outcome open, the planner chose it, and the
-  user sees that choice in the part of the plan they approve.
+  They may not contradict the essence. Each names the test that proves it, or the check
+  where the project has no test for such a thing. An edge case follows from an essence
+  criterion when the criterion already settles its outcome. Where the criterion leaves
+  the outcome open, the planner chose it, and the user sees that choice in the part of
+  the plan they approve.
 
-The form depends on the kind of work:
+The form depends on what proves the result:
 
-| Kind of work | Form of the criterion | How it is checked |
+| What proves the result | Form of the criterion | How it is checked |
 |---|---|---|
-| Pure core | An example: with this data the result is this; with that data it is a refusal for this reason | A table test without doubles; the name of the test or subtest repeats the criterion |
-| Repository | What the selection includes and what it does not, along every dimension; what is written and under which condition | In words and by reading the query; an integration test if the project has them |
-| Adapter to an external system | What is sent and where, with which guarantees, what counts as a failure | A test with a fake client if the project does that; otherwise by reading the calling code |
-| Orchestration | A scenario: what is called, in what order, what happens on an error | A test with doubles for the ports, the double is passed in from outside |
-| Application shell | An observable run | A command: it starts, connects, exits with the right code |
+| **Examples on data**: rules that need nothing around them | With this data the result is this; with that data it is a refusal for this reason | A test that starts nothing and substitutes nothing; its name repeats the criterion |
+| **Examples against the engine** that executes the code: a query, a template, a component | What is included and what is not, along every dimension; what is written and under which condition; what is shown in which state | A test against the engine or a local substitute for it, if the project has one; otherwise in words and by reading the code |
+| **What passes the border** with another system | What is sent and where, with which guarantees; how the answer is read, an empty or a broken one included; what counts as a failure | A test with a fake of that system if the project does that; otherwise by reading the calling code |
+| **A scenario** of connected parts | What is called, in what order, what happens on an error | A test with substitutes for the neighbours, or with the real ones, whichever way the project does it |
+| **A run** the user can watch | It starts, opens, connects or finishes, and what is seen then | A command or an action with its visible result |
 
 Two rules make criteria a test of the cut itself:
 
@@ -192,32 +214,49 @@ Two rules make criteria a test of the cut itself:
   boxes with a contract between them? If it is honestly one, it stays one.
 
 Named tests show what was checked and are silent about what was not. They free the
-user from reading a pure core line by line; a query or a piece of wiring is still worth
-a read.
+user from reading rules line by line; a query, or the code that connects the parts, is
+still worth a read.
 
-## Stubs
+## Joining the parts
 
-The first task of a new path is a skeleton: the binary starts and walks the whole
-path, with a stub in place of every unit. Each later task replaces one stub with the
-real thing, so integration is exercised from the first day and every task adds beside
-the others instead of inside them.
+Units built apart fail where they meet: a field the consumer needed, an order of calls,
+a setting nobody passed. So the plan names the earliest point at which the parts work
+together, and what the user runs or opens to see it. No way of getting there is
+required. `decompose` proposes one with its reason, and the user approves it with the
+plan:
 
-- **A stub is a temporary file of its own**, named so that it is obvious
-  (`<unit>_stub.go`), with a comment naming the task that will replace it. It declares
-  exactly the names and signatures of the contract and is constructed with the same
-  dependencies the real unit will take. The skeleton also writes the contracts as code
-  (ports, dto) and the wiring, and its orchestration stub calls the other stubs in the
-  order of the real path. The task that brings
-  the real unit deletes the whole file and adds the real one in its first commit,
-  under the same names, so the wiring that calls it does not change; the real file is
-  then built up part by part. Nobody else edits a stub file, so parallel tasks do not
-  conflict.
-- **A stub is not a test double.** Tests of a unit never rely on a production stub. A
-  dependency is passed in from outside, as a function or a small interface declared by
-  the consumer, and the test passes its own double, built the way the project's rules
-  say.
-- **A stub hides a wrong contract until the real unit arrives.** The contract in
-  `plan.md` therefore says what the result carries, not only the signature.
+- **The path already runs.** The task changes something that exists, and every merged
+  unit is seen in place.
+- **One thin case first.** The first unit carries one simple case through all the parts
+  for real: one order, one discount, visible at the end. It holds a little of every kind
+  of work, and that is its purpose: its kind in the plan is "thin case", it has one or
+  two criteria proven by one run, and the stop "the unit needs code of another kind"
+  does not apply to it. What cannot be taken back (a message, a payment, a file for a
+  partner) goes to a test destination.
+- **Joined by the last unit.** Enough when the units are few and what passes between
+  them is plain. The plan says what stays unproven until then.
+- **A way described by a skill for the stack**, such as a skeleton in which stand-ins
+  hold the places of all later units. That skill says when it is worth its price and
+  how it is done.
+
+Code that only holds the place of a later unit is **temporary code**: a fixed answer, or
+a piece of the thin case that is right for this one case only, such as matching by a
+single rule or a screen without an error state. The question to ask of each piece is
+"would this be right for every case the task covers?". If yes, it is real: it stays, and
+later units call it or add beside it. If no, a later unit replaces it.
+
+- `plan.md` lists it with the task that removes it, and `plan` adds to the list what
+  shows up once the box is open. `status` watches the list, and `finish` checks that
+  nothing on it is left.
+- The task that brings the real thing removes the temporary code whole. It is not grown
+  into the real thing, and the two do not stay side by side.
+- Tests of a unit never rely on it. A test stands in for a neighbour the way the
+  project's rules say.
+- It hides a wrong contract until the real unit arrives. The contract in `plan.md`
+  therefore says what the result carries, not only the signature.
+
+A `plan.md` written by an earlier version has no such section. There the temporary code
+is the stub files that the task plans list under "Files".
 
 ## Branches
 
