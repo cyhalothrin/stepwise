@@ -141,9 +141,10 @@ number in the command (`/stepwise:dispatch <slug> 5 at once`), or in
 Start it in a new session in the same folder, not in a new worktree: the brief and the
 validation are not committed yet. It lasts for the whole task and reads everything from
 files.
-It comes back before the end only when something you approved does not hold, or when a
-new fact opens a better way that would change it. You answer in the same chat; it brings
-the plans in line and goes on, with no `replan` to type. Each unit gets one review with a
+It comes back before the end when something you approved does not hold, when a new fact
+opens a better way that would change it, or when another choice turns up that is yours.
+When it is not sure whether to ask, it asks. You answer in the same chat; it brings the
+plans in line and goes on, with no `replan` to type. Each unit gets one review with a
 fresh context, and its worker decides what to fix; the findings and the answers are in
 the unit's result file. The plans and the results are the same files as on the manual
 path, so you can read them when something goes wrong, and `status`, `replan` and `finish`

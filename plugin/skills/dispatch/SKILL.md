@@ -1,6 +1,6 @@
 ---
 name: dispatch
-description: "The autonomous path of the stepwise workflow: runs the same decompose, plan and run that the user would start by hand, each unit in subagents with a fresh context, and stands in the user's place between them. Shows the user one message before any code (how the result will work, the root decisions with their price, the questions, what was decided for them) and builds everything after one yes. Comes back early only when something the user approved does not hold, or a new fact opens a better way that would change it."
+description: "The autonomous path of the stepwise workflow: runs the same decompose, plan and run that the user would start by hand, each unit in subagents with a fresh context, and stands in the user's place between them. Shows the user one message before any code (how the result will work, the root decisions with their price, the questions, what was decided for them) and builds everything after one yes. Comes back early when something the user approved does not hold, a new fact opens a better way that would change it, or another choice turns up that is theirs."
 argument-hint: "<slug> [units at once] [remark]"
 disable-model-invocation: true
 ---
@@ -18,8 +18,9 @@ files and the branches come out the same. The one difference is who answers thei
 questions: the user approves one message before any code, and the rest you answer
 yourself.
 
-The user's attention is the scarce thing. A question that was not needed spends it. A
-choice made for them in silence, which they would have made otherwise, costs a rework.
+Ask the user about what matters, and settle the rest yourself. Silence is not the goal:
+a choice made for them without a word, which they would have made otherwise, costs a
+rework. When you are not sure whether to ask, ask.
 
 ## In place of the user
 
@@ -34,11 +35,11 @@ the user something, waits, or names the next command, this holds instead:
 | `plan`, `run` | something wrong in `plan.md`, found before the unit has a branch | it commits nothing and returns the text of the note. Before the yes you correct `plan.md`, have the plans it touches written again, and what touches something approved goes into the message. After the yes it is a note as in Step 3 |
 | `run` | a planned stop; the look at the joined parts | it commits, records what was seen and goes on |
 | `run` | "What do we fix?" after the review | the worker decides each finding itself, once: fixes it or leaves it with a reason. All of them, with the answers, go into its result file under **Review**, "none" included. The fixes are not reviewed again |
-| `run` | a stop-and-ask trigger; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
+| `run` | a stop-and-ask trigger, or a doubt whether one applies: returning costs the user nothing; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
 | `run` | what to do with the branch | it leaves the unit at `review` and returns to you |
 | `status` | "Merge T2?" | you merge |
 | `status` | a merge conflict | the worker merges the feature branch into its own, resolves the conflict there and verifies the unit again |
-| `replan` | what to do about a note | you decide, unless it touches what the user approved (Step 3). A new scope or a standing remark is never yours to approve: name it in the closing message |
+| `replan` | what to do about a note | you decide, or ask the user when Step 3 says so. A new scope or a standing remark is never yours to approve: name it in the closing message |
 
 Start a step for a unit as a subagent with a fresh context. Tell it the slug and the
 unit, the path of the skill to follow, and the path of this file, whose section "In place
@@ -94,8 +95,8 @@ user is asked when at least one of these holds:
 - There is a better way to the goal than the approved one. Say what it gains and costs.
 - Only the user knows the answer, or has to do something first.
 
-Everything else is decided without them. Check what the subagent brings against the
-code, then write the message yourself:
+Not being sure is a reason to ask. Everything else is decided without them. Check what
+the subagent brings against the code, then write the message yourself:
 
 > **How it will work.** <three to six sentences: what the system does afterwards, not
 > which files change>
@@ -136,18 +137,18 @@ own, at once where the plan says they are parallel. When a worker returns:
   the worktree and the branch. After the unit named in **Joined after**, do what "To see
   it" says before you go on.
 - **With a note**: this is `replan`. A subagent reads the note, the plans and the code and
-  returns what it proposes and whether that touches anything the user approved. You
+  returns what it proposes and which conditions of Step 2 hold for it, if any. You
   decide, or ask the user; then it edits `plan.md` and the task files and closes the note
   in the journal. One at a time, since they all edit `plan.md`. A unit whose design
   changes goes through `plan` again. Then tell the worker, and every other one whose unit
   the change touches, what `replan` says to tell it; a unit that has not taken the change
   in is not merged. A change to code that is already merged is a new unit.
 
-The user is asked first, in this chat, in two cases:
+The user is asked first, in this chat, whenever a condition of Step 2 holds for what
+came up. Most often it is one of two:
 
 - **Something they approved does not hold**: anything in the brief, in `validation.md` or
-  in the message, an answer they gave, or what they approved on the manual path. Or a
-  choice turned up that Step 2 would have put into the message.
+  in the message, an answer they gave, or what they approved on the manual path.
 - **A new fact opens a better way that would change what they approved.** One that
   changes nothing approved, you just take. A preference with no new fact behind it is
   not a reason: that was settled in the message.

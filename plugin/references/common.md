@@ -85,7 +85,8 @@ read with three things in mind for `dispatch`:
 2. What the user approved, in the brief, the validation, that message or on the manual
    path, still changes only with their answer; they give it in the chat of `dispatch`.
    What they did not see, the session that runs `dispatch` decides as `replan` would, with
-   a line in the journal. A worker changes none of it.
+   a line in the journal, and asks them when its own conditions say so. A worker changes
+   none of it.
 3. The worker answers the findings of its review itself, once, and records them. There
    is no second round, so this is not the loop ruled out above.
 

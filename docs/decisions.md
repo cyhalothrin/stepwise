@@ -447,8 +447,10 @@ accepted · in the plugin since 0.7.0 · recorded 2026-12-28
 was. `dispatch` runs the same `decompose`, `plan` and `run`, each unit in subagents with a
 fresh context, and answers their questions in the user's place. The user approves one
 message before any code: how the result will work, the root decisions with their price,
-the questions, what was decided without them. After that they are asked only when
-something approved does not hold, or a new fact opens a better way that would change it.
+the questions, what was decided without them. After that they are asked when the same
+conditions hold for something that came up in the code, most often when something
+approved does not hold, or a new fact opens a better way that would change it. A doubt
+whether to ask is a reason to ask.
 
 The skills themselves are not changed for this. One table in `dispatch` says what stands
 in place of each of their questions. In particular the worker answers the findings of its
