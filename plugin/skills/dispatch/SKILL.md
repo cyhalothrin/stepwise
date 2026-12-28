@@ -20,7 +20,7 @@ yourself.
 
 Ask the user about what matters, and settle the rest yourself. Silence is not the goal:
 a choice made for them without a word, which they would have made otherwise, costs a
-rework. When you are not sure whether to ask, ask.
+rework. Name what settles a choice, or ask.
 
 ## In place of the user
 
@@ -35,7 +35,7 @@ the user something, waits, or names the next command, this holds instead:
 | `plan`, `run` | something wrong in `plan.md`, found before the unit has a branch | it commits nothing and returns the text of the note. Before the yes you correct `plan.md`, have the plans it touches written again, and what touches something approved goes into the message. After the yes it is a note as in Step 3 |
 | `run` | a planned stop; the look at the joined parts | it commits, records what was seen and goes on |
 | `run` | "What do we fix?" after the review | the worker decides each finding itself, once: fixes it or leaves it with a reason. All of them, with the answers, go into its result file under **Review**, "none" included. The fixes are not reviewed again |
-| `run` | a stop-and-ask trigger, or a doubt whether one applies: returning costs the user nothing; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
+| `run` | a stop-and-ask trigger; a choice the plan does not have, when the worker cannot name what settles it: returning costs the user nothing; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
 | `run` | what to do with the branch | it leaves the unit at `review` and returns to you |
 | `status` | "Merge T2?" | you merge |
 | `status` | a merge conflict | the worker merges the feature branch into its own, resolves the conflict there and verifies the unit again |
@@ -95,8 +95,13 @@ user is asked when at least one of these holds:
 - There is a better way to the goal than the approved one. Say what it gains and costs.
 - Only the user knows the answer, or has to do something first.
 
-Not being sure is a reason to ask. Everything else is decided without them. Check what
-the subagent brings against the code, then write the message yourself:
+Do not go by how sure you feel. A choice is decided without the user only when you can
+name what settles it: a line of a document, a place in the code, or that every option
+gives the user the same result. Return that with each choice. When you cannot name it,
+ask.
+
+Check what the subagent brings against the documents and the code, what it names as
+settling a choice included, then write the message yourself:
 
 > **How it will work.** <three to six sentences: what the system does afterwards, not
 > which files change>

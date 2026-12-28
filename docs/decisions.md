@@ -449,8 +449,12 @@ fresh context, and answers their questions in the user's place. The user approve
 message before any code: how the result will work, the root decisions with their price,
 the questions, what was decided without them. After that they are asked when the same
 conditions hold for something that came up in the code, most often when something
-approved does not hold, or a new fact opens a better way that would change it. A doubt
-whether to ask is a reason to ask.
+approved does not hold, or a new fact opens a better way that would change it.
+
+A choice is made without them only when the agent can name what settles it: a line of a
+document, a place in the code, or that every option gives the user the same result.
+"How sure are you" is not the test: an agent has no gauge to read it from, and it does
+not feel unsure about what it assumed without noticing. A named source can be checked.
 
 The skills themselves are not changed for this. One table in `dispatch` says what stands
 in place of each of their questions. In particular the worker answers the findings of its
