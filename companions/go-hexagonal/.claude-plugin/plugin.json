@@ -1,0 +1,13 @@
+{
+  "name": "stepwise-go-hexagonal",
+  "version": "0.1.0",
+  "description": "Companion of stepwise for Go services built as ports and adapters: the kinds of work such a service has and how each is proven, contracts as ports and dto, the skeleton on stubs as one way to join the parts",
+  "author": {
+    "name": "Yerlan Amanzhol",
+    "email": "amanzhol.e@gmail.com"
+  },
+  "repository": "https://github.com/cyhalothrin/stepwise",
+  "license": "MIT",
+  "keywords": ["stepwise", "go", "hexagonal", "ports-and-adapters"],
+  "dependencies": ["stepwise"]
+}

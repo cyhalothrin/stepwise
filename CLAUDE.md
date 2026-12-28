@@ -15,19 +15,23 @@ A similar sentence in both places is not a duplicate. Do not drop a development 
 
 ## Layout
 
-The repository root is a marketplace of one plugin (`.claude-plugin/marketplace.json`, `source: ./plugin`). Installing copies only `plugin/`, so nothing inside it may refer to a file outside it. Anything needed only for development stays outside `plugin/`.
+The repository root is a marketplace (`.claude-plugin/marketplace.json`) of two plugins: `stepwise` in `plugin/` and its companion `stepwise-go-hexagonal` in `companions/go-hexagonal/`. Installing a plugin copies only its own directory, so nothing inside it may refer to a file outside it. Anything needed only for development stays outside both.
+
+A companion holds what is specific to one stack: how such code is usually divided, what contracts look like in it, how its parts can be joined. It declares a dependency on `stepwise` and refers to sections of `common.md` by their headings; when you rename one, search `companions/` too. The core never names a companion in its skills or in `common.md`: `validate` finds it by its description.
 
 ## Commands
 
 ```bash
 claude plugin validate .                  # the marketplace manifest
 claude plugin validate --strict plugin    # the plugin manifest; warnings are errors
+claude plugin validate --strict companions/go-hexagonal
 claude --plugin-dir plugin                # a session with the working copy loaded
+claude --plugin-dir plugin --plugin-dir companions/go-hexagonal    # the same with the companion
 ```
 
 In a session that loads the plugin from a local clone, `/reload-plugins` picks up edits.
 
-The version is written in both `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; change them together.
+The version of each plugin is written both in its `plugin.json` and in `.claude-plugin/marketplace.json`; change them together.
 
 ## Decision history
 

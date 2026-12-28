@@ -15,7 +15,7 @@ These are current decisions, not invariants. Each was introduced to fix a specif
 - **D4. Workers never edit `plan.md`.** Units run in parallel on separate branches, and a shared file would conflict at every merge.
 - **D5. Approved criteria change only through `replan`.** A worker who could adjust them would fit the expectations to the code.
 - **D13. The plugin does not own code architecture.** Layout, naming and layering come from the existing code or from the project's architecture skill. A proposal to have the plugin check them was turned down as not its job.
-- **D17. The core names no language, framework or architecture.** No terms of one architecture, no file names, commands or tools of one ecosystem in `plugin/`, examples included. The only example in a prompt becomes its template and pulls the plan towards layers the project does not have. Such things go to a skill for the stack, outside `plugin/`.
+- **D17. The core names no language, framework or architecture.** No terms of one architecture, no file names, commands or tools of one ecosystem in `plugin/`, examples included. The only example in a prompt becomes its template and pulls the plan towards layers the project does not have. Such things go to a companion plugin under `companions/`.
 - **D18. No required way of joining the parts.** The core does not demand a skeleton, stubs or a thin case first; `decompose` proposes a way and the user approves it. A required skeleton got in with a generated text, fits few stacks, and lets a wrong contract through.
 
 A new decision gets a line here only when it is an absence of this kind. One that adds something to the plugin is recorded in `docs/decisions.md` and is not repeated here.
