@@ -382,7 +382,7 @@ earlier version has to be moved by hand.
 
 ## D17. The core names no language, framework or architecture
 
-accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+accepted · in the plugin since 0.6.0 · recorded 2026-12-23
 
 **Decision.** The skills and `common.md` contain no terms of one architecture, no file
 names or commands of one language and no tools of one ecosystem. Kinds of work are told
@@ -412,7 +412,7 @@ sections by name.
 
 ## D18. No required way of joining the parts
 
-accepted · in the plugin after 0.5.0 · recorded 2026-12-23
+accepted · in the plugin since 0.6.0 · recorded 2026-12-23
 
 **Decision.** `plan.md` says after which unit the parts first work together and what the
 user runs or opens to see it. The way is proposed by `decompose` and approved with the
