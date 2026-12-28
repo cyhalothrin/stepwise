@@ -40,11 +40,12 @@ when you create the task branch in Step 3.
 
 1. `docs/stepwise/<slug>/plan.md`: the **Context for the worker**, the **Branches** line,
    your row in the **Tasks** table (what the unit depends on), your unit's card under
-   **Units**, the **Root decisions** the card names, and the **Contracts** section.
-   Skip the rest.
+   **Units**, the **Root decisions** the card names, **Joining the parts**, and the
+   **Contracts** section. Skip the rest.
 2. `docs/stepwise/<slug>/tasks/T<n>.md` in full, both parts. "For approval" holds what
    the user decided, "For the worker" what was written for you; both bind you.
-3. `docs/stepwise/<slug>/validation.md`: only the **Decisions** section.
+3. `docs/stepwise/<slug>/validation.md`: only the **Decisions** section and the line
+   **Skills** under **Kinds of work**; load the skills it names.
 4. Every file named in the task's **Files** table, plus the definitions of every type
    and function the unit consumes. Never build on a signature you have not read in
    this session.
@@ -117,31 +118,31 @@ What follows depends on what the check found:
 - One logical change per commit. Refactor and behavior change never share a commit: a
   diff that does both cannot be reviewed or bisected. The user reads by commits, so a
   commit is one function or one cohesive group with its tests, and it builds green.
-- Stay inside **Boundaries**, and inside the unit's kind of work: a pure core does not
-  grow an import of a port or an adapter.
+- Stay inside **Boundaries**, and inside the unit's kind of work: rules that are proven
+  on data alone do not begin to read storage, the network or the clock.
 - Follow the project's own skills and rules for the language; they load on their own.
 - Keep the plan's names and signatures. If a better name occurs to you, mention it in
   the summary; do not rename what other units consume.
-- **Replacing a stub**: in the first commit of the unit, delete the stub file and add
-  the real one under the same names and signatures, so the code that calls it does not
-  change. From there the real file grows part by part. Do not edit the stub into the
-  real thing, and do not leave both.
-- **Tests never rely on a production stub.** A dependency is passed in from outside;
-  the test passes a double built the way the project's rules say.
-- Mark deliberate shortcuts with `// TODO(T<n>): …` and list them in the summary.
+- **Replacing temporary code**: when the plan says the unit replaces temporary code of
+  an earlier one, remove it whole and put the real thing in its place the way "Details"
+  say. Do not edit it into the real thing, and do not leave both.
+- **Tests never rely on temporary code.** A test stands in for a neighbour the way the
+  project's rules say.
+- Mark deliberate shortcuts with a comment `TODO(T<n>): …` and list them in the summary.
 
 ### Planned stops
 
 When the tests of a part's criteria are green, commit and stop. The trigger is the
 named tests passing, nothing else: not a feeling of a good place to pause, not an
-amount of code. Say:
+amount of code. Where the plan names a check instead of a test, the trigger is the check
+done, with its result shown. Say:
 
 > **T3, stop 1 of 2: <part>.**
 >
 > | # | Criterion | Test | |
 > |---|---|---|---|
-> | 1 | <criterion> | `TestMatch/…` | ✓ |
-> | 2 | <criterion> | `TestMatch/…` | ✓ |
+> | 1 | <criterion> | <test> | ✓ |
+> | 2 | <criterion> | <test> | ✓ |
 >
 > Read: `<hash>` <what is in the commit>, `<hash>` <what is in the commit>.
 > <One or two phrases: what was decided in this part and what comes in the next one.>
@@ -158,9 +159,15 @@ you, and continue from the part you were on.
 
 ## Step 4. Verify
 
-Run the task's **Verification** commands and show the output. Every criterion must have
-its named test, and the test must pass. A criterion you could not turn into a test is
-a stop, not a footnote.
+Run the task's **Verification** commands and show the output. Every criterion must be
+proven the way its row in the plan says. Where the row names a test, the test exists and
+passes. Where it names a check (a run, a page to open, a query to read), do the check and
+show what was seen. A criterion you could not prove that way is a stop, not a footnote;
+putting a check in place of a named test is the user's call, not yours.
+
+When `plan.md` names this unit in **Joined after**, the parts meet here for the first
+time. Do what "To see it" says, show the result, and ask the user to look at it before
+the merge.
 
 ## Step 5. Review, relayed
 
@@ -182,7 +189,7 @@ ordinary markdown:
 
 > **Review of T3.** <n> findings.
 >
-> 1. **<the consequence in one phrase>** — [file.go:57](path/file.go:57)
+> 1. **<the consequence in one phrase>** — [file:57](path/to/file:57)
 >    Reviewer: <the point>. Me: <I agree and will fix it | I disagree, because … | this is
 >    outside the task, I propose a note in feedback>.
 > 2. …
@@ -207,14 +214,15 @@ it, and in the task file you still change nothing but the status.
 >
 > | # | Criterion | Test | |
 > |---|---|---|---|
-> | 1 | <criterion> | `TestMatch/…` | ✓ |
+> | 1 | <criterion> | <test> | ✓ |
 >
 > **Deviations from the plan:** <none | list>
 > **Unplanned stops:** <none | where I stopped, which trigger, what we decided>
 > **TODO(T3):** <none | list>
 > **Notes in feedback/:** <none | file names>
 >
-> Read line by line: <what the tests do not prove: a query, wiring> — [a.go](path/a.go).
+> Read line by line: <what the tests do not prove: a query, the code that connects the
+> parts> — [file](path/to/file).
 > The tests are enough for: <what the criteria cover completely>.
 >
 > What do we do with the branch?
@@ -280,13 +288,14 @@ you would otherwise write is not.
 - A contract listed under **Produces** or in `plan.md` **Contracts** must change.
 - A root decision in `plan.md` must change, or the unit needs a decision of that
   weight that `plan.md` does not have.
-- A criterion cannot be met as written, or cannot be turned into a test.
+- A criterion cannot be met as written, or cannot be proven the way its row says.
 - **You are writing logic that no criterion covers.** The unit is growing past the
   behaviour that was agreed.
 - **You want to change the expected result in a test of an approved criterion.** The
   code and the criterion disagree; which one is wrong is the user's call.
-- **The unit needs code of another kind**: a pure core that wants a port, an adapter
-  that wants to decide. Usually visible as an import that was not there.
+- **The unit needs code of another kind**: rules that want to read storage, code that
+  talks to an outside system and wants to decide. Usually visible as a dependency that
+  was not there.
 - **A part turned up that the plan does not have.** The inside is built differently
   from what the planner thought.
 - A second attempt at the same fix failed. The third attempt is the one that produces
@@ -303,7 +312,7 @@ you would otherwise write is not.
 task: T3
 ---
 
-**What I found.** <fact, file.go:12>
+**What I found.** <fact, file:12>
 **Why it concerns the whole plan.** <which units, contracts or criteria are affected>
 **I propose.** <one or two options>
 **What I am doing for now.** <stopped | continuing within the boundaries, working around this place>

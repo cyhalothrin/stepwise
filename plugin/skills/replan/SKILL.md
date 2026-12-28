@@ -40,8 +40,9 @@ included: a plan changed straight from chat keeps no record of why it moved.
    unit's card, which contract line, which criterion, which new unit.
 3. Ask, per note. Two notes may need different answers. Nothing is edited before the
    yes.
-4. After the yes, edit `plan.md` (root decisions, cards, contracts, criteria, table) and then the
-   task plans it affects, by how far the change goes:
+4. After the yes, edit `plan.md` (root decisions, cards, contracts, criteria, table, order
+   of planning, "Joining the parts") and then the task plans it affects, by how far the
+   change goes:
    - **A correction** (a criterion reworded, a contract field added, a boundary
      moved): edit `tasks/T<n>.md` here, content only.
    - **A different design** (parts change, criteria regroup, the unit is cut
@@ -60,10 +61,11 @@ included: a plan changed straight from chat keeps no record of why it moved.
    worker merges the feature branch into its task branch to receive the change.
 
 **A new unit goes through the same checks as in `decompose`**, with one difference.
-Give it a card: kind of work, way of verification, essence criteria, and how it
-relates to the code that already exists: "beside", "calls" or "rewrites". In
-`decompose` nothing is built yet, so "rewrites" means the cut is wrong. Here the
-code exists, and new behaviour sometimes does not fit the structure it has. Then the
+Load the skills named in `validation.md` (common.md, "Skills for the stack"). Give the
+unit a card: kind of work, way of verification, essence criteria, and how it relates to
+the code that already exists, in the words `decompose` uses ("beside", "calls" and the
+rest). In `decompose` nothing is built yet, so "rewrites" means the cut is wrong. Here
+the code exists, and new behaviour sometimes does not fit the structure it has. Then the
 new unit rewrites it openly: say so in the card, make the restructuring part of the
 unit, and keep the criteria of the finished unit green. What is not allowed is the
 quiet version, new behaviour bolted on beside a structure that no longer fits; that is

@@ -1,6 +1,6 @@
 ---
 name: finish
-description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (stubs included), look back at the cut and offer the user's standing remarks as project rules, each through its own yes, compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/stepwise/<slug>/ (kept with --keep-plans), and open the PR. Accepted review findings become new units, not inline fixes."
+description: "Last step of the stepwise workflow, in the master session when every unit is done: verify the whole initiative against the criteria of the whole task, run a fresh-context review of the feature branch against the trunk and relay it, collect leftovers (temporary code included), look back at the cut and offer the user's standing remarks as project rules, each through its own yes, compile the working artifacts into one design document with the criteria and the tests that prove them, delete docs/stepwise/<slug>/ (kept with --keep-plans), and open the PR. Accepted review findings become new units, not inline fixes."
 argument-hint: "<slug> [--keep-plans]"
 disable-model-invocation: true
 ---
@@ -28,20 +28,21 @@ problem ships.
 
 1. Run the **Verification of the whole task** section of `plan.md` as written, and go through
    **Criteria of the whole task** one by one.
-2. Run the project's full test and lint commands (CLAUDE.md, Taskfile, Makefile, CI
-   config say which) on the feature branch, not per package.
+2. Run the project's full test and lint commands (CLAUDE.md, the build files, the CI
+   config say which) on the feature branch, not part by part.
 3. Hold the result against `brief.md`: each **Non-goal** still out, each
    **Constraint** still true. Say which you verified by running something and which
    by reading.
-4. Check that no stub from the skeleton is left: every `*_stub.go` the plan created is
-   gone.
+4. Check that no temporary code is left: go through the line **Temporary code** under
+   "Joining the parts" in `plan.md`; the task plan that created each piece says where it
+   was.
 
 Report as ordinary markdown, then wait:
 
 > **Check of the whole.** <green | what failed>
 > **Criteria of the whole task.** 1 ✓ (<how I checked>) · 2 ✓ · 3 ✗ <why>
 > **Non-goals and constraints.** <hold | what is violated>
-> **Stubs.** <none left | which are left>
+> **Temporary code.** <none left | what is left>
 >
 > Do we go on to the review of the whole?
 
@@ -91,7 +92,8 @@ Look back at the cut, three to six lines, in chat:
 - which units stopped outside the plan and on which trigger;
 - which criteria changed after approval, and what `replan` changed;
 - where the cut proved wrong: a unit that had to rewrite another, a contract that
-  lacked a field, a stub that hid a problem;
+  lacked a field, temporary code or a substitute that hid a problem, parts that met
+  later than the plan said;
 - which units the user could accept from the tests and which needed a line-by-line
   read.
 
@@ -148,12 +150,12 @@ yes:
 >
 > <for every unit: the criteria in words and the test that proves each>
 >
-> **<Unit>** — `path/to/file_test.go`
+> **<Unit>** — `<the file with its tests>`
 >
 > | Criterion | Test |
 > |---|---|
-> | <with this data the discount applies> | `TestMatch/applies_by_category` |
-> | <the selection includes paid orders and leaves out cancelled ones> | reading the query `LoadOrders` |
+> | <with this data the discount applies> | <the test's name> |
+> | <the selection includes paid orders and leaves out cancelled ones> | <the test's name, or: reading the query <name>> |
 >
 > ## Deliberately left out
 >
@@ -168,9 +170,9 @@ Write it for the colleague who, six months from now, asks "why is it done this w
 "what is it supposed to do". "Behaviour" is specification by example: the criteria the
 user approved, in their final wording, each with the name of the test that proves it.
 The description of the criterion matters more than the name: a renamed test is found by
-the description, the reverse is not true. For every unit include its essence criteria; for a pure core
-include the edge cases too, since there the criteria are the specification. Leave out process:
-statuses, stops, who approved what.
+the description, the reverse is not true. For every unit include its essence criteria;
+for rules proven on data include the edge cases too, since there the criteria are the
+specification. Leave out process: statuses, stops, who approved what.
 
 In the same commit, delete `docs/stepwise/<slug>/` entirely. With `--keep-plans`, delete
 nothing there; instead append to the **Journal** in `plan.md`, with the words after the

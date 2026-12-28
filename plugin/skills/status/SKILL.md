@@ -28,16 +28,16 @@ Print one table as ordinary markdown and nothing else around it:
 
 | Task | Unit | Status | Branch | Merged | Notes |
 |---|---|---|---|---|---|
-| T1 | Skeleton | done | stepwise/<slug>/T1 | yes | — |
-| T2 | Matcher | review | stepwise/<slug>/T2 | no | 2026-10-05-T2-config-dup (open) |
+| T1 | One discount, end to end | done | stepwise/<slug>/T1 | yes | — |
+| T2 | Matching rules | review | stepwise/<slug>/T2 | no | 2026-10-05-T2-config-dup (open) |
 | T3 | Loading orders | planned | — | — | — |
 
 Under the table, one line each for anything that needs attention: a task at `draft`
 (its plan was written and never approved: point to `/stepwise:plan`), a task at `review`
 not merged, an open note (point to `/stepwise:replan`), a task already at `review` or
-`done` while a task it depends on ("Depends on" in `plan.md`) is not merged yet, a stub
-file from the skeleton that is still in the tree although its unit is `done`, every
-task `done` (point to `/stepwise:finish`).
+`done` while a task it depends on ("Depends on" in `plan.md`) is not merged yet,
+temporary code that is still in the tree although the task that removes it ("Joining the
+parts" in `plan.md`) is `done`, every task `done` (point to `/stepwise:finish`).
 
 If nothing is waiting at `review`, stop here.
 

@@ -15,9 +15,9 @@ stepwise does four things:
 
 - every step ends with your "yes", the next one does not start by itself;
 - work is cut into **units of attention**, not into amounts of code: one kind of work,
-  one way of verification, one place. A pure core of logic, one adapter, the
-  orchestration around ports, the application shell. You hold one question in your head
-  per unit;
+  one way of verification, one place. A set of rules, the code that talks to one outside
+  system, the code that connects the parts, the thing that starts. You hold one question
+  in your head per unit;
 - behaviour is said in words before code and is then visible in tests. A unit has a
   short list of criteria, and the tests carry their names. What a named test proves does
   not need a line-by-line read of the diff;
@@ -93,8 +93,7 @@ whose cost grows with the data, steps that cannot be undone. These are the decis
 whose change would change several units at once, so you see them before any unit is
 planned. Each is shown as the thing itself (a table with its key, a formula, a list of
 fields) with one example on data. They are written into `plan.md`, change only through
-`replan`, and the units that own them are planned right after the skeleton, before
-the rest.
+`replan`, and the units that own them are planned before the rest.
 
 The depth differs. Apart from the root decisions, `decompose` sees a unit as a closed
 box: what it takes, what it returns, what it must do. It does not look inside and does
@@ -146,9 +145,9 @@ conditions this happens, under those it does not".
 | Essence criteria of a unit | plan.md, the unit's card | 3–7 | proposed by the planner, corrected by you |
 | Full criteria | the task plan | the essence word for word plus edge cases | edge cases are the planner's; each has a test name |
 
-The form depends on the kind of work: examples for a pure core, "what the selection
-includes and what it does not" for a repository, scenarios for orchestration, an
-observable run for the shell.
+The form depends on what proves the result: examples where data alone is enough, "what
+is included and what is not" where data is selected, a scenario where parts are
+connected, an observable run where something starts or opens.
 
 Criteria also test the cut itself. Each one belongs to exactly one unit: a criterion
 that takes two units to check means the cut is wrong. More than seven essence criteria
@@ -173,17 +172,27 @@ met; it is writing logic no criterion covers; it wants to change an expectation 
 test; the unit needs code of another kind; a part turned up inside that the plan does
 not have; a second attempt at the same fix failed; it is about to copy an existing block.
 
-## Stubs
+## Joining the parts
 
-The first task of a new path is a skeleton: the binary starts and walks the whole path,
-with a stub in place of every unit. Each later task replaces one stub with the real
-implementation.
+Units built apart fail where they meet, so the plan says after which unit the parts
+first work together and what you run or open to see it. `decompose` proposes a way with
+its reason, and you approve it with the plan:
 
-- A stub lives in its own file, `<unit>_stub.go`. The task with the real implementation
-  deletes that whole file and adds its own in one commit. Parallel tasks do not conflict.
-- A stub is not a test double. A dependency is passed in from outside, as a function or
-  a small interface on the consumer's side, and the test passes its own double by the
-  project's rules.
+- the path already runs, and every merged unit is seen in place;
+- one thin case first: the first unit carries one simple case through all the parts for
+  real, and the later units add the rest;
+- joined by the last unit, when the units are few and what passes between them is plain;
+- a way described by a skill for your stack.
+
+Code that only holds the place of a later unit is listed in `plan.md` with the task that
+removes it, and `finish` checks that none of it is left.
+
+## Your language, framework and architecture
+
+stepwise knows none of them. `validate` reads how your repository is built and which
+kinds of work it has, and looks for skills that cover your stack: your own or a
+companion of stepwise. It names them in `validation.md`, and the later steps load them
+from there. Without any such skill stepwise works from the code alone.
 
 ## Branches
 
@@ -236,7 +245,7 @@ Nothing goes into session memory.
 plugin/
   .claude-plugin/plugin.json
   skills/{understand,validate,decompose,plan,run,status,replan,finish}/SKILL.md
-  references/common.md        shared rules: units of attention, criteria, stubs, branches
+  references/common.md        shared rules: units of attention, criteria, joining the parts, branches
 ```
 
 ## Where the ideas come from
@@ -248,5 +257,7 @@ plugin/
 - "We touch / we do not touch" boundaries of a task: gotalab/cc-sdd.
 - No "reviewer → coder" loop: Anthropic best practices and superpowers issue 2112.
 - Criteria before code and tests that carry their names: specification by example, BDD.
-- Units of attention, the skeleton with stubs, no line limit: lessons from our own runs,
-  where a line limit cut one algorithm into two tasks.
+- One thin case through all the parts before the rest: tracer bullets, "The Pragmatic
+  Programmer".
+- Units of attention, no line limit: lessons from our own runs, where a line limit cut
+  one algorithm into two tasks.

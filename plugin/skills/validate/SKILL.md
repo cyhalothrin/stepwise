@@ -17,16 +17,23 @@ where "this is the old way, the new one is over there" gets said, before any pla
 ## Step 1. Facts in parallel
 
 Take the brief's "Questions for the code" and "Not settled yet". Add your own fact questions:
-which packages and layers the goal touches, how similar features are built today, what
+which parts of the code the goal touches, how similar features are built today, what
 the tests look like there, what the deployment and config paths are, and what the data
 the task will read actually contains: states, flags, empty and zero values, rows that
 look wrong. Give these to two
 or three read-only Explore agents, each with a distinct area, and ask for file:line
-evidence and prevalence ("done this way in 7 of 9 adapters"). Keep your own context for
+evidence and prevalence ("done this way in 7 of 9 places"). Keep your own context for
 judgment; the agents do the reading.
 
 While they work, read CLAUDE.md, AGENTS.md and the project's own skills or rules. These
 are the user's standing decisions; a plan that contradicts them will be rejected.
+
+Look also through the skills available in this session for those written for the
+language, the framework or the architecture of this code, and load the ones that apply.
+One of them may be a companion of stepwise: its description says so, and it names the
+kinds of work such code usually has. A skill describes the usual shape and the
+repository has the actual one, so check what it says against the code before you repeat
+it.
 
 ## Step 2. Read the hot spots yourself
 
@@ -42,8 +49,8 @@ here instead of in a thousand-line diff.
 ```markdown
 | Pattern | Where | Follow? | Why |
 |---|---|---|---|
-| Client errors are mapped to domain codes through one helper | `clients/*.go`, 4 of 4 | yes | the handlers read the code from there |
-| Connection settings are copied into every client | `config/clients.go:40-90`, 3 places | no | already duplicated; there will be no fourth, see decision 2 |
+| Client errors are mapped to our own codes through one helper | `clients/*`, 4 of 4 | yes | the callers read the code from there |
+| Connection settings are copied into every client | `config/clients:40-90`, 3 places | no | already duplicated; there will be no fourth, see decision 2 |
 ```
 
 "No" and "partially" rows need a reason the user can argue with. A pattern you refuse
@@ -51,22 +58,27 @@ to follow is a decision, and decisions belong to the user.
 
 ## Step 4. Kinds of work
 
-Name the kinds of work this repository has in the area of the task, where each lives
-and how each is verified there today. `decompose` cuts along these, so they must come
-from the code, not from a template.
+Name the kinds of work this repository has in the area of the task, where each lives,
+what proves its result and how that is verified there today. `decompose` cuts along
+these, so they must come from the code, not from a template.
 
 ```markdown
-| Kind of work | Where it lives | How it is verified today |
-|---|---|---|
-| Pure logic | `…/services/*_matcher.go`, no port imports | table tests, testify |
-| Ports and dto | `…/ports/out`, `…/dto` | by compilation |
-| MySQL adapter | `…/adapters/out/mysql`, sqlc | tests with sqlmock; no integration tests |
-| Orchestration | `…/services/*_service.go` | port mocks through mockery |
-| Shell | `cmd/…`, `…/app`, `…/config` | by running the binary |
+**Skills.** <the skills for this stack that you loaded | none>
+
+| Kind of work | Where it lives | What proves the result | How it is verified today |
+|---|---|---|---|
+| <the project's own name for it> | <paths> | <a row of the table under "Criteria" in common.md> | <the tests and their tool, a command, or "by reading"> |
 ```
 
-Say where the repository mixes kinds today (logic inside a handler, a query built in a
-service): the task should not copy that, and the user decides whether to follow it.
+The rows differ from one repository to the next. A backend may have pricing rules,
+queries, a client of a payment provider, request handling and start-up. A web front end
+may have state functions, components, calls to the backend and whole screens. A data
+pipeline may have rules inside queries, loads, exports and a schedule. These are
+examples of how far apart the answers are, not a list to choose from.
+
+Say where the repository mixes kinds today (a rule inside the code that handles a
+request, a query built in the middle of a calculation). Whether the task follows that or
+not is the user's decision, not a default.
 
 ## Step 5. The report
 
@@ -76,9 +88,9 @@ One message, then wait. Keep it to what the user has to decide or correct.
 **Direction.** <Right | right with corrections | I propose another one>: <one or two sentences>.
 
 **What the code says about the brief's questions.**
-- <question> → <fact, file.go:12>
+- <question> → <fact, file:12>
 
-**Kinds of work.** <table>
+**Kinds of work.** <the line "Skills" and the table>
 
 **Patterns we will touch.** <table>
 

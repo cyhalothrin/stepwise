@@ -1,6 +1,6 @@
 ---
 name: decompose
-description: "Third step of the stepwise workflow: turn the validated brief into a master plan. First shows the root decisions of the task for approval (stored data, what crosses the service boundary, money rules, algorithms on growing data, irreversible steps). Then cuts the work into units of attention (one kind of work, verified one way, in one place), each a closed box with a contract and three to seven essence criteria; checks the cut (every criterion has one owner, later units add beside earlier ones); orders the units behind a skeleton with stubs; writes the context every worker will read. No line budgets. Creates the feature branch that the task branches merge into."
+description: "Third step of the stepwise workflow: turn the validated brief into a master plan. First shows the root decisions of the task for approval (stored data, what crosses the service boundary, money rules, algorithms on growing data, irreversible steps). Then cuts the work into units of attention (one kind of work, verified one way, in one place), each a closed box with a contract and three to seven essence criteria; checks the cut (every criterion has one owner, later units add beside earlier ones); names the earliest point where the parts work together and orders the units; writes the context every worker will read. No line budgets. Creates the feature branch that the task branches merge into."
 argument-hint: "[slug]"
 disable-model-invocation: true
 ---
@@ -18,8 +18,8 @@ that code in depth; guessing it here is how a cut goes wrong.
 
 Everything you need should already be in the brief and the validation. When it is not:
 
-- **A small fact** (does this package exist, which port does that service use): read
-  just enough code to answer it and say that you did.
+- **A small fact** (does this module exist, who calls that function): read just enough
+  code to answer it and say that you did.
 - **A gap that changes the direction**: stop and send it back to `validate`.
 - **A choice of values** the documents left open: ask the user at the gate, in the
   plan's "Open questions".
@@ -44,7 +44,9 @@ Look in five places:
 - **What is stored.** Every table, file or cache entry the task adds or changes: its
   key, its fields, and what is deliberately not stored.
 - **What crosses the service boundary.** A message, a response, an event or a file
-  that another service or another team reads or writes.
+  that another service or another team reads or writes. For a library or a command-line
+  tool: its public interface and the format of its output. For a web page: its address
+  and parameters, which people save and share.
 - **Money rules.** A formula, a rounding, an order of application: anything that
   changes an amount.
 - **Algorithms whose cost grows with the data.** What is loaded, how many times, and
@@ -84,33 +86,33 @@ in one line with what you checked and go on to Step 2 without a question.
 
 ## Step 2. Units
 
-Take the kinds of work from `validation.md` ("Kinds of work") and lay the task out as
-units of attention: one kind of work, one way of verification, one place (see
-common.md). Typical shape for a new path in a hexagonal service: a pure core, the
-repository or other adapters one at a time, the orchestration that calls them, the
-application shell.
+Take the kinds of work from `validation.md` ("Kinds of work"), load the skills it names
+(common.md, "Skills for the stack"), and lay the task out as units of attention: one
+kind of work, one way of verification, one place.
 
-- **Contracts as code belong to the skeleton.** In a new path, the ports, the dto and
-  the wiring are not a unit of their own: the skeleton writes them, because the stubs
-  cannot exist without them. Build files, linter rules and generator config go to the
-  shell too, unless the validation names another home for them.
-- **One adapter is one external system behind one port.** Reading and writing the
-  same tables through the same generated code is one unit. Two adapters to two
-  systems are two units.
-- **Pull the pure logic out into its own unit.** Anything that decides (matching,
-  pricing, validation rules) can be a function of data with no I/O. Its tests then hit
-  one point without doubles, and the orchestration around it is tested separately with
-  the logic as a black box.
+- **A contract is not a unit.** Declarations that several units share are written by
+  the first unit built that needs them. The same goes for build files, linter rules and
+  generator config, unless the validation names another home for them. A one-line
+  registration (a route, a menu item, a schedule entry) goes with the unit it switches
+  on.
+- **One outside system, one unit.** Reading and writing the same data through the same
+  access code is one unit. Code for two systems is two units.
+- **Separate what decides from what connects.** Rules (matching, pricing, validation)
+  that can be a function of data are a unit of their own, proven on data alone; the
+  code that connects them to the rest is proven separately, with the rules as a black
+  box. Where this project keeps its rules inside a query, a template or a model, do not
+  move them out for the sake of the cut: they are proven against the engine that
+  executes them.
 - **One unit, one task.** Do not cut inside a box. In particular, do not cut an
   algorithm by the stages, phases or rule names the brief happens to use: rules that
   affect each other's outcome are one unit, however many there are. The check is the
   question "does rule B change the outcome of cases rule A already decides?". If
   yes, they live together.
 - **Size is not a reason to cut.** There is no number of lines in this workflow. A
-  large pure core is one unit; `plan` will give it stops.
-- **Every root decision gets one owner**: the unit that builds it. The repository
-  that owns the table, the pure core that owns the formula, the adapter that sends the
-  message. The other units rely on it. A root decision that two units would each build
+  large set of connected rules is one unit; `plan` will give it stops.
+- **Every root decision gets one owner**: the unit that builds it. The one that writes
+  the table, the one that computes the amount, the one that sends the message. The
+  other units rely on it. A root decision that two units would each build
   half of means those two are one unit, or a contract between them is missing.
 
 A wide mechanical refactor whose blast radius hits every call site at once is cut
@@ -119,25 +121,28 @@ sites in batches, delete the old form. Each batch is a unit.
 
 ## Step 3. Contracts
 
-For every pair of units where one uses the other, write the contract: a signature in
-the project's style, and **what the result carries**. You have not opened the boxes,
-so the names are provisional: the plan of the skeleton, which reads the code, fixes
-them, and from then on they are law. What the result carries is not provisional; it
-is the part of the contract the user approves here. A stub will stand behind this contract
-until the real unit arrives, and a stub hides a missing field perfectly. Ask of each
-contract: what will the consumer need from the result that is not in it yet (the
+For every pair of units where one uses the other, write the contract: its form in this
+project (a signature, a type, the fields of a message or a table, the options of a
+command), and **what the result carries**. You have not opened the boxes, so the names
+are provisional: the plan of the unit that first writes the contract in code fixes
+them here, and from then on they are law. What the result carries is not provisional; it
+is the part of the contract the user approves here. The consumer is often built and
+tested against a substitute, and a substitute hides a missing field perfectly. Ask of
+each contract: what will the consumer need from the result that is not in it yet (the
 reason for a refusal, the evidence for a log line, an id for the next call)?
 
-A consumer takes its dependency from outside, as a function or as a small interface it
-declares itself, in the form the project's rules prefer. That is what lets its tests
-pass a double and lets the two units be built in parallel.
+Say with each contract how a test of the consumer stands in for the producer, in the
+way this project already does it: a substitute passed in from outside, a replaced
+module, a fake server, a local copy of the engine. When the project has no such way,
+the consumer is tested together with the producer and waits for it.
 
 ## Step 4. Essence criteria
 
-For each unit write its essence criteria in the form its kind of work calls for (the
-table in common.md): examples for a pure core, what is selected and what is not for a
-repository, scenarios for orchestration, an observable run for the shell. They are the
-unit's reason to exist, in words the user would use; edge cases wait for `plan`.
+For each unit write its essence criteria in the form that fits what proves it (the
+table in common.md): examples where data alone proves the result, what is in and what
+is out where data is selected, a scenario where parts are connected, an observable run
+where something starts or opens. They are the unit's reason to exist, in words the user
+would use; edge cases wait for `plan`.
 Usually there are three to seven. That is an observation, not a quota: never fold two
 rules into one sentence to stay under seven. List what there is, and let check 3
 below ask its question.
@@ -148,8 +153,8 @@ design. Which rule wins when two disagree, what happens when a signal is silent,
 what order things are tried when the order changes the result: all criteria. How the
 code arrives at the outcome is the inside.
 
-For a repository, go through every dimension of the selection and say what is in and
-what is out: which states, which owners, which empty or zero values. Most data
+For a unit that selects data, go through every dimension of the selection and say what
+is in and what is out: which states, which owners, which empty or zero values. Most data
 surprises surface here, while they are still a sentence and not a migration.
 
 Take the criteria of the whole task from the brief ("Criteria of the whole task") and keep
@@ -171,39 +176,39 @@ Run these checks and show their results in the plan; the user judges the cut by 
    contribute named, and `finish` checks it. Non-goals and constraints are not
    criteria to own; they are kept by the absence of code.
 2. **Units add beside each other.** For each unit, state how it relates to the code of
-   the others: "beside" (new files and symbols), "calls" (uses a contract),
-   "replaces a stub", "adds to a shared file" (a dependency in `go.mod`, a target in
-   the Taskfile, generated code), or "rewrites". Shared files are named in the
-   card. Two units that add to the same shared file are not parallel, unless the
-   addition can move into the skeleton. "Rewrites" is not a cut: a unit that
+   the others: "beside" (new files and symbols), "calls" (uses a contract), "replaces
+   temporary code" (named under "Joining the parts" in the plan), "adds to a shared
+   file" (the list of dependencies, a build target, a table of routes, generated code),
+   or "rewrites". Shared files are named in the card. Two units that add to the same
+   shared file are not parallel, unless the addition can move into a unit that both
+   depend on. "Rewrites" is not a cut: a unit that
    must change the body of what another one produced is the same unit. Merge them or
    cut elsewhere.
 3. **More than seven essence criteria on one unit.** Ask whether it is two boxes with a
    contract between them. If it is honestly one, leave it whole and say so.
-4. **One way of verification per unit.** A unit whose criteria need both table tests
-   and doubles holds a pure part and an orchestration part; separate them.
+4. **One way of verification per unit.** A unit whose criteria need both examples on
+   data and scenarios with substitutes holds rules and the code that connects them;
+   separate the two. A thin case is not such a mix: one run proves it.
 5. **Every root decision has one owner.** Name the owning unit and the units that rely
    on it. A decision without an owner, or with two, is a cut to redo.
 
 ## Step 6. Order
 
-- **A skeleton with stubs comes first** when the task builds a new path: the binary
-  starts and walks the whole path, with a stub file in place of every unit (see
-  "Stubs" in common.md). The skeleton writes the contracts as code (ports, dto), the
-  wiring, and the stubs. The stub of the orchestration is what walks: it calls the
-  other stubs in the order of the real path. Every stub is constructed the way the
-  real unit will be, with the same dependencies, so replacing it never touches the
-  wiring. It proves the wiring and the contracts before any logic exists. When the task changes an existing path, the path is already there and no
-  skeleton is needed.
-- **Then the units**, each replacing its stub. Units behind frozen contracts do not
-  wait for each other: mark what can run in parallel. Honest dependencies only;
+- **Say where the parts first work together** (common.md, "Joining the parts"): choose
+  the way, give the reason, and name what the user will run or open after which unit.
+  When the task changes a path that already runs, that is the whole answer. For a new
+  path consider one thin case first: real data goes through the contracts before the
+  other units are built around them. When that case needs a new table or a new message
+  that is a root decision, the first unit owns the decision or comes after the one that
+  does. List as temporary code what in it is right for the one case only, each piece
+  with the unit that replaces it.
+- **Then order the units.** Units that rely on a contract already written in code do
+  not wait for each other: mark what can run in parallel. Honest dependencies only;
   artificial serialization wastes the user's time, false parallelism produces merge
   conflicts.
-
-- **Plans are written in another order than the code.** The plan of the skeleton
-  comes first, because it fixes the names. Then the units that own a root decision:
-  their plans turn the decision into exact definitions that the other plans refer to.
-  Then the rest.
+- **Plans are written in another order than the code**: each after the plans it takes a
+  definition or a name from (common.md, "Root decisions"). Work the order out for this
+  task and write it into the line **Order of planning**.
 
 Each task gets its own branch, `stepwise/<slug>/T<n>`, from the feature branch or from
 the branch of the task it depends on.
@@ -253,28 +258,38 @@ rule and loads no growing data | the decisions below, as approved in Step 1>
 - **Example.** <this order in, this row out>
 - **Simpler option.** <what it is and why it is not enough>
 - **Source.** <the user's words | validation decision N | my proposal>
-- **Owner.** T3. Relied on by T2, T4.
+- **Owner.** T1. Relied on by T4.
 
 ## Tasks
 
 | Task | Unit | Kind of work | How it is verified | Depends on | Parallel with |
 |---|---|---|---|---|---|
-| T1 | Skeleton | shell | running the binary | — | — |
-| T2 | Matcher | pure core | table tests | T1 | T3 |
-| T3 | Loading orders | repository | the selection in words, reading the query | T1 | T2 |
-| T4 | Run | orchestration | tests with doubles | T1 | T2, T3 |
+| T1 | One discount, end to end | thin case | a run: one order, its discount on the receipt and in the table | — | — |
+| T2 | Matching rules | <the name from validation.md> | examples on data | T1 | T3 |
+| T3 | Loading orders | <…> | the selection in words, reading the query | T1 | T2 |
+| T4 | Checkout with failures | <…> | a scenario with substitutes | T1 | T2, T3 |
+
+**Order of planning.** T1 (owns R1, fixes the names), T2, T3, T4.
+
+## Joining the parts
+
+**Way.** <the path already runs | one thin case first | joined by the last unit | the way
+of the skill <name>> — <why>
+**Joined after.** T1. To see it: <a command, a page, a request, and what it shows>
+**Temporary code.** <none | in T1: matching by category only, removed by T2; one order by
+its id, removed by T3; no handling of failures, removed by T4>
 
 ## Units
 
-### T2. Matcher
+### T2. Matching rules
 
 - **What it is.** <one or two phrases: what it takes, what it returns, what it is for>
 - **Boundaries.** We touch: `…`. We do not touch: `…`.
-- **Relation to other code.** Replaces the stub `…_stub.go` from T1; the rest is beside.
+- **Relation to other code.** Replaces the temporary matching from T1; the rest is beside.
 - **Essence criteria.**
   1. <example: with this data the discount applies>
   2. <example: with that data it does not, for this reason>
-- **Shared files.** <none | `go.mod`: dependency X>
+- **Shared files.** <none | the list of dependencies: X>
 - **Root decisions.** <none | owns R2; relies on R1>
 - **Criteria of the whole task it proves alone.** 2.
 
@@ -282,8 +297,9 @@ rule and loads no growing data | the decisions below, as approved in Step 1>
 
 ## Contracts
 
-- T2 → T4: `func Match(order dto.Order) []dto.DiscountMatch`; a match carries the discount,
-  the reason and the signals it is based on. The names are provisional until the plan of T1.
+- T2 → T4: `match(order)` returns a list of matches; a match carries the discount, the
+  reason and the signals it is based on. The names are provisional until the plan of T1.
+  A test of T4 stands in for it with: <the way this project does it>.
 
 ## Check of the cut
 
@@ -310,7 +326,8 @@ rule and loads no growing data | the decisions below, as approved in Step 1>
 ```
 
 Contracts are how a worker learns what another unit produces without reading its
-diff. Say what the result carries; the exact names are fixed in code by the skeleton.
+diff. Say what the result carries; the exact names are fixed by the unit that writes the
+contract in code first.
 
 ## After the yes
 
@@ -320,7 +337,8 @@ diff. Say what the result carries; the exact names are fixed in code by the skel
    brief and validation written by earlier steps are still uncommitted and belong
    here, not on the trunk.
 3. Tell the user: "The plan is written, branch `feature/<slug>` is created. Next is
-   `/stepwise:plan <slug> T1`." Name the first unit in the order of planning from
-   Step 6, and say which plans follow it and why.
+   `/stepwise:plan <slug> T<n>`." Name the first unit of the **Order of planning**, and
+   say which plans follow it and why.
 
-Gate before all of that: "Are the units, the criteria and the order right?"
+Gate before all of that: "Are the units, the criteria, the way the parts are joined and
+the order right?"
