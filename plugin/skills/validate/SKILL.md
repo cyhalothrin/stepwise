@@ -120,6 +120,10 @@ under these headings, since later steps look them up: **"Kinds of
 work"**, **"Patterns"**, **"Facts"** (what the code says and what the data contains), and a **"Decisions"** section with one line per decision and the
 reason. These bind `decompose` and every task plan.
 
-Gate: "Shall I record the decisions in validation.md? Next is `/stepwise:decompose <slug>`."
+Gate: "Shall I record the decisions in validation.md? Next is `/stepwise:decompose <slug>`,
+where you approve the cut, every plan and every unit, or `/stepwise:dispatch <slug>` in a
+new session in this same folder (the brief and the validation are not committed yet, so a
+new worktree does not have them), where you approve one message and the whole task is
+built."
 Write the file on the yes; do not commit it, `decompose` commits the directory on the
 feature branch.

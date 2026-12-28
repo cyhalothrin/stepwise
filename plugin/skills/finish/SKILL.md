@@ -65,7 +65,8 @@ reviewer's point, your opinion. Then: "Which of these do we do?"
 
 Accepted findings become **new units**: add a row and a card to `plan.md` (T<n+1> and
 on) with the same checks `replan` applies to a new unit, append to the journal, and
-tell the user to run `/stepwise:plan <slug> T<n+1>` and then `run`. This step does not fix code. The exception is a local change that needs no
+tell the user to run `/stepwise:plan <slug> T<n+1>` and then `run`, or
+`/stepwise:dispatch <slug>`, which plans and builds all of them. This step does not fix code. The exception is a local change that needs no
 design decision and touches no criterion (a rename, a comment, a missing error wrap),
 when the user explicitly says "fix it yourself": do it in one commit on the feature branch
 and say so.

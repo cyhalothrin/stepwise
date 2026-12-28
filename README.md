@@ -1,7 +1,7 @@
 # stepwise
 
-A Claude Code plugin for medium and large tasks: eight explicit steps, each one ending
-with your "yes". What it does and how to use it: [plugin/README.md](plugin/README.md).
+A Claude Code plugin for medium and large tasks: explicit steps, each one ending with your
+"yes", or one approval and an autonomous build. What it does and how to use it: [plugin/README.md](plugin/README.md).
 
 ## Installation
 

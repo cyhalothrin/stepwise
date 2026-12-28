@@ -21,7 +21,7 @@ names of projects, tasks, tables or functions, no figures and no quotes from rea
 
 ## D1. No reviewer → coder loop
 
-accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21 · narrowed by D19 for `dispatch`
 
 **Decision.** Review findings go to the user, who picks what to fix. No step sends a
 reviewer's findings back to a worker by itself.
@@ -48,7 +48,7 @@ unit is and which sections a document has.
 
 ## D3. No automatic advance to the next step
 
-accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21 · narrowed by D19 for `dispatch`
 
 **Decision.** Every step ends with a question to the user, and the user types the
 command for the next step.
@@ -77,7 +77,7 @@ would conflict at every merge.
 
 ## D5. Approved criteria change only through `replan`
 
-accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21 · narrowed by D19 for `dispatch`
 
 **Decision.** A worker who thinks an approved criterion is wrong stops and asks. The
 criterion changes in `replan`, with the user's answer.
@@ -438,3 +438,41 @@ case fails on such a contract in the first unit.
 **Cost.** With one thin case first, the first unit is larger and mixes kinds of work, and
 fewer units can run in parallel until it is merged. The planner has one more choice to
 make and the user one more thing to approve.
+
+## D19. `dispatch`: the same steps, run in the user's place
+
+accepted · in the plugin since 0.7.0 · recorded 2026-12-28
+
+**Decision.** After `validate` the user takes one of two paths. The manual one stays as it
+was. `dispatch` runs the same `decompose`, `plan` and `run`, each unit in subagents with a
+fresh context, and answers their questions in the user's place. The user approves one
+message before any code: how the result will work, the root decisions with their price,
+the questions, what was decided without them. After that they are asked only when
+something approved does not hold, or a new fact opens a better way that would change it.
+
+The skills themselves are not changed for this. One table in `dispatch` says what stands
+in place of each of their questions. In particular the worker answers the findings of its
+one review itself, by a fix or by a reason to leave it, and records both; there is no
+second round. At most three units are worked on at once unless the user names another
+number: parallel subagents spend the usage limits together.
+
+**Replaces.** For this path only: D3 (a yes and a command for every step), D1 (every
+finding goes to the user) and the part of D5 that sends every change of a criterion
+through a `replan` the user starts. On the manual path all three hold.
+
+**Why.** On the manual path the approvals of the cut, the plans and the units take most
+of the user's attention, and most of them end in a plain yes. What the user does change
+is mostly a decision whose price nobody named, so the message has to name it. In reviews
+the user mostly takes the worker's own proposal. The reason for D1 was the loop, where
+each round finds something new in sound text; one round does not have it.
+
+A separate description of the autonomous work was drafted and dropped: it repeated the
+skills in other words, lost some of their checks, and would have drifted away from them.
+
+**Cost.** A wrong choice inside a unit is seen only in `finish`, or by whoever opens the
+files. Nobody checks the fixes made after the review except the tests. Correcting a root
+decision in the message means planning again the units built on it. The plans cost as
+much to write as before, although the user does not read them. One session lasts for the
+whole task, and on a large one its context is compacted on the way; what it needs is
+kept in the files for that reason. A new question to the user in one of the skills needs
+its row in the table, or a subagent will stop on it.

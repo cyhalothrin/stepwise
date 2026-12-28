@@ -48,8 +48,8 @@ included: a plan changed straight from chat keeps no record of why it moved.
    - **A different design** (parts change, criteria regroup, the unit is cut
      differently): do not patch it. For a task that has no branch yet, set
      `status: needs_replan` and tell the user to run `/stepwise:plan <slug> T<n>`,
-     which rewrites the file. For a task whose worker is already running, say so and
-     let the user choose: stop that session and replan, or finish it as planned and
+     which rewrites the file, or `/stepwise:dispatch <slug>`, which rewrites and builds
+     it. For a task whose worker is already running, say so and let the user choose: stop that session and replan, or finish it as planned and
      put the change into a new unit.
    - **Never touch the `status` line of a task that has a branch.** The worker owns it
      there, and a second edit on the feature branch conflicts at the merge.

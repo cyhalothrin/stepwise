@@ -53,6 +53,7 @@ start the next step on your own.
 | `/stepwise:decompose [slug]` | master | `plan.md`, the feature branch |
 | `/stepwise:plan [slug] T<n>` | master or its own | `tasks/T<n>.md`, one per call |
 | `/stepwise:run <slug> T<n>` | fresh, one per task | the branch `stepwise/<slug>/T<n>`, merged into the feature branch on request |
+| `/stepwise:dispatch <slug>` | master | runs the three above in the user's place, every unit built and merged |
 | `/stepwise:status <slug>` | master | status table, merges of tasks waiting at review |
 | `/stepwise:replan <slug>` | master | plan changes from workers' notes and the user's remarks |
 | `/stepwise:finish <slug>` | master | verification, whole review, design doc, PR |
@@ -64,6 +65,29 @@ step inline.
 A task whose diff the user can describe in one sentence does not need this pipeline.
 Say so and offer plain plan mode. Judge by the request, not the code: one behaviour in
 one place is small; several layers, consumers or stages are not.
+
+## Two paths
+
+After `validate` the user takes one of two:
+
+- **The manual path**: `decompose`, `plan`, `run`. The user starts and approves every
+  step.
+- **`dispatch`**: one session runs the same steps in the user's place and shows them one
+  message before any code. It is for a task whose result they want to decide and whose
+  construction they do not need to follow.
+
+The files and the branches are the same, so `status`, `replan` and `finish` work after
+either, and either can build the units the other has planned. This file holds on both,
+read with three things in mind for `dispatch`:
+
+1. The yes of rule 1 is the yes to that message. After it the units are built and merged
+   without another.
+2. What the user approved, in the brief, the validation, that message or on the manual
+   path, still changes only with their answer; they give it in the chat of `dispatch`.
+   What they did not see, the session that runs `dispatch` decides as `replan` would, with
+   a line in the journal. A worker changes none of it.
+3. The worker answers the findings of its review itself, once, and records them. There
+   is no second round, so this is not the loop ruled out above.
 
 ## Rules that hold in every step
 
