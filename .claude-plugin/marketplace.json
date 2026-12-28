@@ -19,6 +19,19 @@
         "human-in-the-loop",
         "specification-by-example"
       ]
+    },
+    {
+      "name": "stepwise-go-hexagonal",
+      "description": "Companion of stepwise for Go services built as ports and adapters: the kinds of work such a service has and how each is proven, contracts as ports and dto, the skeleton on stubs as one way to join the parts.",
+      "version": "0.1.0",
+      "source": "./companions/go-hexagonal",
+      "category": "workflow",
+      "keywords": [
+        "stepwise",
+        "go",
+        "hexagonal",
+        "ports-and-adapters"
+      ]
     }
   ]
 }

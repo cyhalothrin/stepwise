@@ -194,6 +194,9 @@ kinds of work it has, and looks for skills that cover your stack: your own or a
 companion of stepwise. It names them in `validation.md`, and the later steps load them
 from there. Without any such skill stepwise works from the code alone.
 
+One companion exists so far, `stepwise-go-hexagonal`, for Go services built as ports and
+adapters.
+
 ## Branches
 
 The trunk (`master`, or the branch you name when `decompose` asks) is never touched

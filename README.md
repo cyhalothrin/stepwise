@@ -10,13 +10,21 @@ claude plugin marketplace add cyhalothrin/stepwise
 claude plugin install stepwise@stepwise
 ```
 
+For Go services built as ports and adapters there is a companion. It brings stepwise with
+it: [companions/go-hexagonal/README.md](companions/go-hexagonal/README.md).
+
+```bash
+claude plugin install stepwise-go-hexagonal@stepwise
+```
+
 ## Layout
 
 ```
-.claude-plugin/marketplace.json   a marketplace of one plugin, source: ./plugin
-plugin/                           the plugin itself; installing copies only this
+.claude-plugin/marketplace.json   the marketplace: stepwise and its companions
+plugin/                           stepwise itself; installing copies only this
+companions/go-hexagonal/          stepwise-go-hexagonal, a plugin of its own
 ```
 
 Everything that is needed only for development (scenarios, tests, runs) lives outside
-`plugin/`. Files of the plugin must not refer to anything outside `plugin/`: after
-installation it is not there.
+these two directories. Files of a plugin must not refer to anything outside its own
+directory: after installation it is not there.
