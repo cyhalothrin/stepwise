@@ -11,7 +11,8 @@ feel unsure about what it assumed without noticing. So the test is a fact that s
 else can check: **can you name what settles the choice?** One of these does:
 
 - a line of an approved document that reads only one way;
-- a place in the code that already does it this way, and nothing asks for a change;
+- a place in the code that already does it this way for this same case, and nothing asks
+  for a change;
 - every option gives the user and the consumers of the result the same.
 
 When you can name none of them, you are not sure, whatever it feels like. A line that can

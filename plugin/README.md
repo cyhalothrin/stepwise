@@ -51,7 +51,7 @@ Planning:
 ```
 /stepwise:understand <description>  a question map without reading code → brief.md
 /stepwise:validate <slug>           check against the code, kinds of work, patterns, decisions → validation.md
-/stepwise:decompose <slug>          root decisions, units, contracts, essence criteria, order → plan.md, branch feature/<slug>
+/stepwise:decompose <slug>          units, root decisions, contracts, essence criteria, order → plan.md, branch feature/<slug>
 /stepwise:plan <slug> T1            the contract of one unit: what you approve, then parts, full criteria, stops → tasks/T1.md
 ```
 
@@ -88,13 +88,22 @@ to be fixed in a neighbouring plan becomes a question to you, and a change to th
 goes through `replan`. You get one line with the counts. The agent does not judge style
 or propose another design, and it is not run again on the corrected draft.
 
-Before it cuts, `decompose` shows the **root decisions** on their own and asks about
-them first: what is stored, what crosses the service boundary, money rules, algorithms
-whose cost grows with the data, steps that cannot be undone. These are the decisions
-whose change would change several units at once, so you see them before any unit is
-planned. Each is shown as the thing itself (a table with its key, a formula, a list of
-fields) with one example on data. They are written into `plan.md`, change only through
-`replan`, and the units that own them are planned before the rest.
+Before it settles the cut, `decompose` shows the **root decisions** and asks about them:
+the choices that other work takes as given, so that a wrong one has to be put right far
+from the place where it was made. It finds them by drafting the units and drawing who
+relies on what, the systems and people outside the task included. For each choice it
+supposes that the strongest other option turns out to be the right one, and asks what
+would have to be redone. If nothing would, the choice is a detail.
+
+You are asked only about the ones that nothing has settled: not the task, not the code,
+not an earlier decision. Each is shown as the thing itself (a table with its key, a
+formula, a list of fields) with who relies on it, the strongest alternative, its price in
+ordinary use and one example. What the brief or the validation already settled is listed
+in a line each, and so are the details people will notice. The whole picture, with a
+diagram, is in `graph.md` while you answer. Your answer can change the cut; you are then
+asked only about what is new. The root decisions and the diagram are written into
+`plan.md`, change only through `replan`, and the units that own them are planned before
+the rest.
 
 The depth differs. Apart from the root decisions, `decompose` sees a unit as a closed
 box: what it takes, what it returns, what it must do. It does not look inside and does

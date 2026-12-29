@@ -29,7 +29,7 @@ the user something, waits, or names the next command, this holds instead:
 
 | Step | Its question | On this path |
 |---|---|---|
-| `decompose` | the root decisions; the cut; which branch is the trunk | not asked on its own: it goes into the one message, or you decide it |
+| `decompose` | the root decisions; the cut; which branch is the trunk | not asked on its own: it goes into the one message, or you decide it. Until the answer an open root decision stands as you propose it, and the cut, the contracts and the plans are written on it |
 | `plan` | stops or a split; "Do we approve the plan?" | the planner chooses and writes down why; the file stays a draft until the message is answered |
 | `run` | small discrepancies before the start | the worker goes on and names them under "Deviations from the plan" |
 | `plan`, `run` | something wrong in `plan.md`, found before the unit has a branch | it commits nothing and returns the text of the note. Before the yes you correct `plan.md`, have the plans it touches written again, and what touches something approved goes into the message. After the yes it is a note as in Step 3 |

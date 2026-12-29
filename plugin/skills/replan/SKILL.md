@@ -40,9 +40,9 @@ included: a plan changed straight from chat keeps no record of why it moved.
    unit's card, which contract line, which criterion, which new unit.
 3. Ask, per note. Two notes may need different answers. Nothing is edited before the
    yes.
-4. After the yes, edit `plan.md` (root decisions, cards, contracts, criteria, table, order
-   of planning, "Joining the parts") and then the task plans it affects, by how far the
-   change goes:
+4. After the yes, edit `plan.md` (root decisions and their diagram, cards, contracts,
+   criteria, table, order of planning, "Joining the parts") and then the task plans it
+   affects, by how far the change goes:
    - **A correction** (a criterion reworded, a contract field added, a boundary
      moved): edit `tasks/T<n>.md` here, content only.
    - **A different design** (parts change, criteria regroup, the unit is cut
