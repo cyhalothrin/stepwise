@@ -286,8 +286,8 @@ you would otherwise write is not.
 - The plan contradicts the code in a way that changes the approach or the criteria.
 - A file outside **Boundaries** must change.
 - A contract listed under **Produces** or in `plan.md` **Contracts** must change.
-- A root decision in `plan.md` must change, or the unit needs a decision of that
-  weight that `plan.md` does not have.
+- A root decision in `plan.md` must change, or the unit needs one that nothing settles
+  (common.md, "Root decisions").
 - A criterion cannot be met as written, or cannot be proven the way its row says.
 - **You are writing logic that no criterion covers.** The unit is growing past the
   behaviour that was agreed.

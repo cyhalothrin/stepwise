@@ -21,7 +21,7 @@ names of projects, tasks, tables or functions, no figures and no quotes from rea
 
 ## D1. No reviewer → coder loop
 
-accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21 · narrowed by D19 for `dispatch`
 
 **Decision.** Review findings go to the user, who picks what to fix. No step sends a
 reviewer's findings back to a worker by itself.
@@ -48,7 +48,7 @@ unit is and which sections a document has.
 
 ## D3. No automatic advance to the next step
 
-accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21 · narrowed by D19 for `dispatch`
 
 **Decision.** Every step ends with a question to the user, and the user types the
 command for the next step.
@@ -77,7 +77,7 @@ would conflict at every merge.
 
 ## D5. Approved criteria change only through `replan`
 
-accepted · in the plugin as of 0.4.2 · recorded 2026-12-21
+accepted · in the plugin as of 0.4.2 · recorded 2026-12-21 · narrowed by D19 for `dispatch`
 
 **Decision.** A worker who thinks an approved criterion is wrong stops and asks. The
 criterion changes in `replan`, with the user's answer.
@@ -90,7 +90,7 @@ criterion changes in `replan`, with the user's answer.
 
 ## D6. Root decisions are shown before the cut
 
-accepted · in the plugin since 0.5.0 · recorded 2026-12-21
+superseded by D20 · in the plugin since 0.5.0 · recorded 2026-12-21
 
 **Decision.** `decompose` begins by finding the root decisions of the task and shows
 them in a short message of their own, with its own approval, before it proposes any
@@ -438,3 +438,102 @@ case fails on such a contract in the first unit.
 **Cost.** With one thin case first, the first unit is larger and mixes kinds of work, and
 fewer units can run in parallel until it is merged. The planner has one more choice to
 make and the user one more thing to approve.
+
+## D19. `dispatch`: the same steps, run in the user's place
+
+accepted · in the plugin since 0.7.0 · recorded 2026-12-28
+
+**Decision.** After `validate` the user takes one of two paths. The manual one stays as it
+was. `dispatch` runs the same `decompose`, `plan` and `run`, each unit in subagents with a
+fresh context, and answers their questions in the user's place. The user approves one
+message before any code: how the result will work, the root decisions with their price,
+the questions, what was decided without them. After that they are asked when the same
+conditions hold for something that came up in the code, most often when something
+approved does not hold, or a new fact opens a better way that would change it.
+
+A choice is made without them only when the agent can name what settles it: a line of a
+document that reads only one way, a place in the code, or that every option gives the
+user the same result. "How sure are you" is not the test: an agent has no gauge to read
+it from, and it does not feel unsure about what it assumed without noticing. A named
+source can be checked. For the choices nobody noticed, a subagent that did not write the
+plans lists what they take for granted before anything is sorted. The definition of "not
+sure" is in `references/glossary.md`, and for now only `dispatch` refers to it.
+
+The skills themselves are not changed for this. One table in `dispatch` says what stands
+in place of each of their questions. In particular the worker answers the findings of its
+one review itself, by a fix or by a reason to leave it, and records both; there is no
+second round. At most three units are worked on at once unless the user names another
+number: parallel subagents spend the usage limits together.
+
+**Replaces.** For this path only: D3 (a yes and a command for every step), D1 (every
+finding goes to the user) and the part of D5 that sends every change of a criterion
+through a `replan` the user starts. On the manual path all three hold.
+
+**Why.** On the manual path the approvals of the cut, the plans and the units take most
+of the user's attention, and most of them end in a plain yes. What the user does change
+is mostly a decision whose price nobody named, so the message has to name it. In reviews
+the user mostly takes the worker's own proposal. The reason for D1 was the loop, where
+each round finds something new in sound text; one round does not have it.
+
+A separate description of the autonomous work was drafted and dropped: it repeated the
+skills in other words, lost some of their checks, and would have drifted away from them.
+
+**Cost.** A wrong choice inside a unit is seen only in `finish`, or by whoever opens the
+files. Nobody checks the fixes made after the review except the tests. Correcting a root
+decision in the message means planning again the units built on it. The plans cost as
+much to write as before, although the user does not read them. One session lasts for the
+whole task, and on a large one its context is compacted on the way; what it needs is
+kept in the files for that reason. A new question to the user in one of the skills needs
+its row in the table, or a subagent will stop on it.
+
+## D20. Root decisions are found by who relies on what
+
+accepted · in the plugin since 0.7.0 · recorded 2026-12-29
+
+**Decision.** `decompose` drafts the units first, each as one promise the others can rely
+on. Then it draws who relies on what, with the systems and people outside the task and
+what piles up in use, and writes on each arrow a real value and what is assumed about it.
+The root decisions are found on that graph and shown before the cut is settled.
+
+A choice is a root decision when it passes one test: suppose the strongest other option
+turns out to be the right one after the work is finished, and name what has to be redone,
+or cannot be put right, besides the place where the choice lives. If nothing can be
+named, it is a detail. The subject of the choice decides nothing, and there is no list of
+subjects to look through.
+
+What settles a choice decides only whether the user is asked: the task or the code,
+another root decision, a line of the brief or the validation, or nothing. An assumption
+nobody has confirmed counts as settled by nothing. The user sees the units, the open
+decisions in full, the settled ones and the noticeable details in a line each. The rest
+is in `graph.md`, which exists until `plan.md` is written and leaves its diagram there.
+
+A decision is shown with who relies on it, the strongest alternative and its price in
+ordinary use, besides the thing itself, an example and the source. The kind of the
+decision is no longer named.
+
+After the answers the cut is settled: units are redrawn where an answer changed what they
+rely on, only new decisions are asked about, every decision gets one owner, and the
+contracts are written once nothing waits for an answer. An assumption belongs to the first
+unit that breaks when it is false, and its plan says how it is checked before the code.
+What stays as it is belongs to the unit that could break it. A contract also names what
+the consumer assumes.
+
+What D6 said about the rest stands: the decisions are shown as the thing itself, live in
+`plan.md` under numbers, change only through `replan`, and stop a planner or a worker who
+finds one wrong. The order of planning is the one in D18.
+
+**Replaces.** D6: the five places to look, the definition by the number of units changed,
+the field with the kind, and the rule that the decisions are shown before any unit is
+proposed.
+
+**Why.** A decision outside the list was not looked for, and every missed one would have
+added a place to it, with no end: each project stores and sends something else. The count
+of units needed a cut that did not exist yet. Only an algorithm came with its volume,
+while what the user changes is mostly a decision whose price nobody named. Nothing asked
+for the assumptions about other systems, which nobody had chosen and so nobody showed.
+
+**Cost.** The first message of `decompose` is longer, and the user reads it before the
+units are final. An answer that adds a unit brings a second question. The test relies on
+the agent naming the strongest alternative honestly: a weak one turns a root decision into
+a detail. The candidates left as details are listed in `graph.md` with the reason, and
+that list is gone once `plan.md` is written.

@@ -53,6 +53,7 @@ start the next step on your own.
 | `/stepwise:decompose [slug]` | master | `plan.md`, the feature branch |
 | `/stepwise:plan [slug] T<n>` | master or its own | `tasks/T<n>.md`, one per call |
 | `/stepwise:run <slug> T<n>` | fresh, one per task | the branch `stepwise/<slug>/T<n>`, merged into the feature branch on request |
+| `/stepwise:dispatch <slug>` | master | runs the three above in the user's place, every unit built and merged |
 | `/stepwise:status <slug>` | master | status table, merges of tasks waiting at review |
 | `/stepwise:replan <slug>` | master | plan changes from workers' notes and the user's remarks |
 | `/stepwise:finish <slug>` | master | verification, whole review, design doc, PR |
@@ -64,6 +65,30 @@ step inline.
 A task whose diff the user can describe in one sentence does not need this pipeline.
 Say so and offer plain plan mode. Judge by the request, not the code: one behaviour in
 one place is small; several layers, consumers or stages are not.
+
+## Two paths
+
+After `validate` the user takes one of two:
+
+- **The manual path**: `decompose`, `plan`, `run`. The user starts and approves every
+  step.
+- **`dispatch`**: one session runs the same steps in the user's place and shows them one
+  message before any code. It is for a task whose result they want to decide and whose
+  construction they do not need to follow.
+
+The files and the branches are the same, so `status`, `replan` and `finish` work after
+either, and either can build the units the other has planned. This file holds on both,
+read with three things in mind for `dispatch`:
+
+1. The yes of rule 1 is the yes to that message. After it the units are built and merged
+   without another.
+2. What the user approved, in the brief, the validation, that message or on the manual
+   path, still changes only with their answer; they give it in the chat of `dispatch`.
+   What they did not see, the session that runs `dispatch` decides as `replan` would, with
+   a line in the journal, and asks them when its own conditions say so. A worker changes
+   none of it.
+3. The worker answers the findings of its review itself, once, and records them. There
+   is no second round, so this is not the loop ruled out above.
 
 ## Rules that hold in every step
 
@@ -156,21 +181,49 @@ work by. Where a skill and the code disagree, follow the code and tell the user.
 
 ## Root decisions
 
-Some decisions do not belong to one unit: the model of the stored data, what crosses
-the service boundary, a money rule, an algorithm whose cost grows with the data, a step
-that cannot be undone. A decision is a root decision when changing it would change two
-or more units, change another service, or cannot be undone. Left inside the plan of one
-unit, it is first seen when that unit is planned, after the others were planned around
-a guess.
+A **root decision** is a choice that other work takes as given. If it turns out to be
+wrong, the rework does not stay where the choice was made: it spreads to what was built
+on it, or to what can no longer be put right.
 
-- `decompose` finds them before it cuts and shows them on their own, as the thing
-  itself (a table with its key, a formula, a list of fields, an example on data), with
-  a gate of their own. They live in `plan.md` under "Root decisions", numbered R1, R2
-  and so on, each with the unit that owns it.
+**The test.** Take the strongest other option: a different way to do the job, not a
+better version of the one chosen. Suppose we learn after the work is finished that it was
+the right one. Name what has to be redone, or cannot be put right, besides the place where
+the choice itself lives: other units, other systems, people, or what has piled up while it
+was in use. If you can name nothing, it is a detail, however hard or important it looks.
+
+- It counts only if they would have to work differently. Renaming or moving files does
+  not. Neither does the form in which one unit hands its result to another, when a
+  translation between the two would put it right: that is a contract.
+- The subject decides nothing: the same thing can be a detail in one task and a root
+  decision in another.
+- There can be several, and none has to sit above another. One unit may rely on several of
+  them at once.
+
+**What settles it** decides only whether the user is asked. Name it; being certain settles
+nothing.
+
+- **A requirement or the code.** The task asks for exactly this, or the code already does
+  it this way for this same case and nothing asks for a change. It is given and is not
+  listed.
+- **Another root decision** leaves only one way. It is a consequence: name it under that
+  decision. A choice that another decision only makes likely is not settled by it.
+- **A decision in the brief or the validation**, in a line that reads only one way. It is
+  a root decision, shown with its source and not asked again.
+- **Nothing.** It is open, and the user is asked. An assumption, a thing the work relies on
+  and nobody has confirmed, is open too: it is a choice made in silence.
+
+How they are used:
+
+- `decompose` drafts the units, finds the root decisions by who relies on what, and shows
+  the open ones, with a gate of their own, before the cut is settled. Each is shown as the
+  thing itself: a table with its key, a formula, a list of fields, an example on data. They
+  live in `plan.md` under "Root decisions", numbered R1, R2 and so on, each with the unit
+  that owns it.
 - They change only through `replan`, like the rest of `plan.md`.
-- A task plan refers to a root decision by its number and does not restate it. A
-  planner or a worker who finds one wrong, or who needs a decision of the same weight
-  that `plan.md` does not have, stops and writes a note.
+- A task plan refers to a root decision by its number and does not restate it. A planner
+  or a worker who finds one wrong stops and writes a note. So does one who needs a choice
+  that passes the test and that nothing settles: not `plan.md`, not `validation.md`, not
+  the code.
 - A plan is written after the plans it takes something from: the exact definition of a
   root decision, which its owner's plan gives, or the names of a contract, which the
   plan of the unit that first writes it in code fixes and puts into "Contracts". Among
@@ -288,7 +341,8 @@ worktree can read it:
 docs/stepwise/<slug>/
   brief.md          understand: what and why, criteria of the whole task, no code knowledge
   validation.md     validate: what the code says, kinds of work, pattern catalog, decisions
-  plan.md           decompose: context, root decisions, units with contracts and essence criteria, order, log
+  graph.md          decompose: who relies on what; deleted when plan.md is written
+  plan.md           decompose: context, root decisions with their diagram, units with contracts and essence criteria, order, log
   tasks/T1.md …     plan: one approved plan per unit: the part for approval, then parts, full criteria, stops
   tasks/T1.result.md …  run: what was built, deviations, unplanned stops, what to read
   feedback/*.md     notes for replan: from workers, from planners, from the user's remarks

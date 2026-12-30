@@ -42,12 +42,12 @@ The unit's card says which root decisions of `plan.md` the unit owns and which i
 relies on. Build on them as they are and refer to them by number (R1); do not restate
 them in the task plan. The plan of the owning unit turns the decision into exact
 definitions: the DDL, the schema of the message, the function that computes the
-amount.
+amount. An assumption has nothing to define: the plan of its owner says how it is
+checked before the code.
 
 Two findings stop this step, the same way a wrong essence criterion does (see
 "Criteria" below). Reading the code shows that a root decision cannot hold as written.
-Or the unit needs a decision of the same weight that `plan.md` does not have: one
-whose change would change another unit, change another service, or cannot be undone.
+Or the unit needs a root decision that nothing settles (common.md, "Root decisions").
 Write a note, commit it on the feature branch, stop, and point to `/stepwise:replan`.
 
 ## Parts and stops

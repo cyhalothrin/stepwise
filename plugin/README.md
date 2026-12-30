@@ -1,8 +1,8 @@
 # stepwise
 
 A plugin for medium and large tasks, where you need to correct the agent before it
-drifts and do not want to review a thousand lines at once. Eight explicit commands,
-each one ending with your "yes".
+drifts and do not want to review a thousand lines at once. Nine explicit commands and
+two paths: approve every step, or approve one message and get the whole task built.
 
 ## Why
 
@@ -13,7 +13,8 @@ places. The cause is not the plan but a long context with no human nearby, and a
 
 stepwise does four things:
 
-- every step ends with your "yes", the next one does not start by itself;
+- every step ends with your "yes", the next one does not start by itself (on the
+  autonomous path, `dispatch`, there is one "yes" before code);
 - work is cut into **units of attention**, not into amounts of code: one kind of work,
   one way of verification, one place. A set of rules, the code that talks to one outside
   system, the code that connects the parts, the thing that starts. You hold one question
@@ -25,7 +26,7 @@ stepwise does four things:
   stops at points fixed in advance.
 
 There is no "reviewer → coder" loop. Review findings go to you, and you decide what to
-fix.
+fix. In `dispatch` the worker answers them itself, once, with no second round.
 
 There is no line limit anywhere. An early version had one, and it made the planner cut
 one algorithm into two tasks along a word in the brief; the second task had to rebuild
@@ -50,7 +51,7 @@ Planning:
 ```
 /stepwise:understand <description>  a question map without reading code → brief.md
 /stepwise:validate <slug>           check against the code, kinds of work, patterns, decisions → validation.md
-/stepwise:decompose <slug>          root decisions, units, contracts, essence criteria, order → plan.md, branch feature/<slug>
+/stepwise:decompose <slug>          units, root decisions, contracts, essence criteria, order → plan.md, branch feature/<slug>
 /stepwise:plan <slug> T1            the contract of one unit: what you approve, then parts, full criteria, stops → tasks/T1.md
 ```
 
@@ -87,13 +88,22 @@ to be fixed in a neighbouring plan becomes a question to you, and a change to th
 goes through `replan`. You get one line with the counts. The agent does not judge style
 or propose another design, and it is not run again on the corrected draft.
 
-Before it cuts, `decompose` shows the **root decisions** on their own and asks about
-them first: what is stored, what crosses the service boundary, money rules, algorithms
-whose cost grows with the data, steps that cannot be undone. These are the decisions
-whose change would change several units at once, so you see them before any unit is
-planned. Each is shown as the thing itself (a table with its key, a formula, a list of
-fields) with one example on data. They are written into `plan.md`, change only through
-`replan`, and the units that own them are planned before the rest.
+Before it settles the cut, `decompose` shows the **root decisions** and asks about them:
+the choices that other work takes as given, so that a wrong one has to be put right far
+from the place where it was made. It finds them by drafting the units and drawing who
+relies on what, the systems and people outside the task included. For each choice it
+supposes that the strongest other option turns out to be the right one, and asks what
+would have to be redone. If nothing would, the choice is a detail.
+
+You are asked only about the ones that nothing has settled: not the task, not the code,
+not an earlier decision. Each is shown as the thing itself (a table with its key, a
+formula, a list of fields) with who relies on it, the strongest alternative, its price in
+ordinary use and one example. What the brief or the validation already settled is listed
+in a line each, and so are the details people will notice. The whole picture, with a
+diagram, is in `graph.md` while you answer. Your answer can change the cut; you are then
+asked only about what is new. The root decisions and the diagram are written into
+`plan.md`, change only through `replan`, and the units that own them are planned before
+the rest.
 
 The depth differs. Apart from the root decisions, `decompose` sees a unit as a closed
 box: what it takes, what it returns, what it must do. It does not look inside and does
@@ -119,6 +129,40 @@ with the names and expectations from the plan, then the code. At a planned stop 
 a "criterion, test, result" table and the commits to read. At the end comes a review
 with a fresh context, the findings retold to you, and three options: merge and clean up,
 merge only, do not merge.
+
+Or, in place of `decompose`, `plan` and `run`:
+
+```
+/stepwise:dispatch <slug>           the whole task planned, shown in one message, built after one "yes"
+```
+
+`dispatch` is for a task whose result you want to decide and whose construction you do
+not need to follow. It runs the same `decompose`, `plan` and `run` that you would start by
+hand, each unit in a subagent with a fresh context, and answers their questions in your
+place. You see one message before any code: how the result will work, the root decisions
+with their price, the questions it could not answer, and what it decided without you.
+After your "yes" it builds and merges every unit.
+
+It works on at most three units at once, so as not to use up your limits. Name another
+number in the command (`/stepwise:dispatch <slug> 5 at once`), or in
+`.claude/rules/stepwise.md` for the whole project.
+
+Start it in a new session in the same folder, not in a new worktree: the brief and the
+validation are not committed yet. It lasts for the whole task and reads everything from
+files.
+
+It comes back before the end when something you approved does not hold, when a new fact
+opens a better way that would change it, or when another choice turns up that is yours.
+It decides without you only when it can name what settles the choice: a line of a
+document, a place in the code, or that every option gives you the same result. You
+answer in the same chat; it brings the plans in line and goes on, with no `replan` to
+type.
+
+Each unit gets one review with a fresh context, and its worker decides what to fix; the
+findings and the answers are in the unit's result file. The plans and the results are
+the same files as on the manual path, so you can read them when something goes wrong,
+and `status`, `replan` and `finish` work as usual. Run it again to continue a session
+that ended, or with a remark to correct the result.
 
 Back in the master session:
 
@@ -198,8 +242,8 @@ from there. Without any such skill stepwise works from the code alone.
 
 The trunk (`master`, or the branch you name when `decompose` asks) is never touched
 directly. `decompose` creates `feature/<slug>`; artifacts are committed there, and the
-task branches `stepwise/<slug>/T<n>` are merged into it on your word. One feature branch
-goes to the trunk, through a PR in `finish`.
+task branches `stepwise/<slug>/T<n>` are merged into it on your word, or by `dispatch`
+once a unit is verified. One feature branch goes to the trunk, through a PR in `finish`.
 
 ## Artifacts
 
@@ -244,8 +288,9 @@ Nothing goes into session memory.
 ```
 plugin/
   .claude-plugin/plugin.json
-  skills/{understand,validate,decompose,plan,run,status,replan,finish}/SKILL.md
+  skills/{understand,validate,decompose,plan,run,dispatch,status,replan,finish}/SKILL.md
   references/common.md        shared rules: units of attention, criteria, joining the parts, branches
+  references/glossary.md      words that must mean the same to every agent; read by dispatch
 ```
 
 ## Where the ideas come from
