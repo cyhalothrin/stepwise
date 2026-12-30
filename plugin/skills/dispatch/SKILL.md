@@ -34,19 +34,24 @@ the user something, waits, or names the next command, this holds instead:
 | `run` | small discrepancies before the start | the worker goes on and names them under "Deviations from the plan" |
 | `plan`, `run` | something wrong in `plan.md`, found before the unit has a branch | it commits nothing and returns the text of the note. Before the yes you correct `plan.md`, have the plans it touches written again, and what touches something approved goes into the message. After the yes it is a note as in Step 3 |
 | `run` | a planned stop; the look at the joined parts | it commits, records what was seen and goes on |
-| `run` | "What do we fix?" after the review | the worker decides each finding itself, once: fixes it or leaves it with a reason. All of them, with the answers, go into its result file under **Review**, "none" included. The fixes are not reviewed again |
+| `run` | "What do we fix?" after the review | as soon as the reviewer returns, the worker writes all the findings into its result file under **Review**, "none" included, and commits that before it changes any code. Then it decides each finding itself, once: fixes it or leaves it with a reason, and writes the answer next to it, in the commit of the fix when there is one. The fixes are not reviewed again |
+| `run` | the branch already has the work of a worker that was cut off | before its own check the new worker commits or takes back what was left uncommitted and merges the feature branch into its own. When the result file has a **Review** section, it answers the findings that have no answer yet and asks for no second review. The cut-off goes under **For the log**, with the words that the deviations and stops before it are not known |
 | `run` | a stop-and-ask trigger; a choice the plan does not have, when the worker is not sure of it in the sense of `references/glossary.md` under the plugin root: returning costs the user nothing; a finding whose fix changes a criterion or a contract, or concerns another unit | it stops, commits a note and returns to you |
+| `run` | a choice the plan does not have, when the worker can name what settles it | it goes on and writes the choice into its result file under **Decided without asking**: the options, what settles it, why the user was not asked |
 | `run` | what to do with the branch | it leaves the unit at `review` and returns to you |
 | `status` | "Merge T2?" | you merge |
 | `status` | a merge conflict | the worker merges the feature branch into its own, resolves the conflict there and verifies the unit again |
 | `replan` | what to do about a note | you decide, or ask the user when Step 3 says so. A new scope or a standing remark is never yours to approve: name it in the closing message |
 
 Start a step for a unit as a subagent with a fresh context. Tell it the slug and the
-unit, the path of the skill to follow, and the path of this file, whose section "In place
-of the user" it reads too. In a file read directly the variables stay unfilled, so tell
-it as well that the plugin root is `${CLAUDE_PLUGIN_ROOT}` and that the arguments are the
-slug and the unit. Add nothing about the unit itself: what it needs is in the files, and
-what is missing there is missing for everyone who reads them later.
+unit, and the full path of each file it reads before it starts: `common.md` and
+`glossary.md` in `${CLAUDE_PLUGIN_ROOT}/references/`; the skill to follow; this file,
+for the section "In place of the user"; `message.md`, once there is one, for what the
+user answered; the lines of the log with `friction`. In a file read directly the
+variables stay unfilled, so tell it as well that the plugin root is
+`${CLAUDE_PLUGIN_ROOT}` and that the arguments are the slug and the unit. Add nothing
+about the unit or the machine: what it needs is in the files, and what is missing there
+is missing for everyone who reads them later.
 
 Work on at most three units at once, planning and building counted together, unless the
 user or `.claude/rules/stepwise.md` names another number. More of them use up the user's
@@ -55,8 +60,36 @@ own unit is not counted.
 
 This session lasts for the whole task, so keep it light. A subagent returns only what you
 need to go on: the status, the path of the file it wrote, what has to change in
-`plan.md`, the note if there is one. What the step would show the user in chat is in the
-file already.
+`plan.md`, the note if there is one, and its friction when it writes no result file. What
+the step would show the user in chat is in the file already.
+
+## What you write down
+
+Two files keep what would otherwise be known to this session only. You alone write them,
+when a thing happens and not from memory at the end.
+
+**`docs/stepwise/<slug>/message.md`**: the message of Step 2 as the user got it, word for
+word, and under it what they answered, in their words. Later messages that ask something,
+the answers, and what the user says unasked go below, each with its date. Where two
+places differ, the later one holds.
+
+**The log**, `docs/stepwise/<slug>.journal.jsonl` (common.md, "The log"). When there is
+none yet, start it with the friction from the results of the units that are already
+built. A line is added for:
+
+- every answer when it comes: `as_advised`; `left_to_agent`, when they gave the choice
+  back; `changed`; `error`, when they showed that something you took for a fact is false;
+- every decision the user was not asked about: those the Step 2 subagent sorted out of
+  the questions, yours in Step 3, and those of the workers. Findings are among them:
+  what a subagent found missing, unknown or readable in two ways and the user was not
+  told, and a wrong fact in an approved document when nothing changes because of it. When
+  you can name no `basis`, it is not a decision of yours: ask;
+- every correction the user made unasked, one to a line of "Decided without you"
+  included, with the decision it corrects; and every remark that holds beyond the task;
+- friction, met by you or by a subagent, once for one obstacle.
+
+Until the yes `message.md` is uncommitted, like the rest. After it, commit it before you
+start a worker and before you wait for the user. The log is never committed.
 
 ## Step 1. Plan everything
 
@@ -68,13 +101,15 @@ Nothing is committed yet.
 
 Run once, on the untouched code, the commands the units rely on: the build, the tests,
 the generators. A tool that is missing, or whose output differs from what is committed,
-is cheap to settle now and stops the work later.
+is cheap to settle now and stops the work later. What fails and stays as it is goes into
+the log as friction, so that nobody takes it for a failure of their own.
 
 ## Step 2. One message before code
 
-Give all the plans and the approved documents to one more read-only subagent with a
-fresh context, with this section and the glossary. Whoever wrote a plan reads into it
-what they meant, and nobody has yet looked at the plans together. It does three things.
+Give all the plans, the approved documents, `message.md` when there is one and the log
+to one more read-only subagent with a fresh context, with this section, the glossary and
+"The log" of `common.md`. Whoever wrote a plan reads into it what they meant, and nobody
+has yet looked at the plans together. It does three things.
 
 **It walks through the running system**: the first start after the release, an ordinary
 hour, a failure and a restart, what people do by hand. At each step it says how many
@@ -100,12 +135,14 @@ the plans. The user is asked when at least one of these holds:
 - Only the user knows the answer, or has to do something first.
 
 A choice is decided without the user only when none of these holds and you can name what
-settles it, as the glossary says under "Not sure". Return that with the choice. An
-approved document settles a choice and not its price: the condition about the price holds
-for approved decisions all the same.
+settles it, as the glossary says under "Not sure". Return each as a `decision` line for
+the log, ready to be added. An approved document settles a choice and not its price: the
+condition about the price holds for approved decisions all the same.
 
 Check what the subagent brings against the documents and the code, what it names as
-settling a choice included, then write the message yourself:
+settling a choice included. Everything it found missing, unknown or readable in two ways
+ends in one of three places: the message, a correction in a plan, or the log as a
+`decision`. Then write the message yourself:
 
 > **How it will work.** <three to six sentences: what the system does afterwards, not
 > which files change>
@@ -124,10 +161,10 @@ settling a choice included, then write the message yourself:
 > Answer the questions and correct what is wrong. If the rest is right, I start.
 
 An answer to all the questions with no objection to the rest is the yes. Write every
-answer into the plans, and where it replaces a line of `brief.md` or `validation.md`,
-change that line too: later steps read them. A unit whose design it changes goes through
-`plan` again. After a correction show only what changed because of it, and start unless
-that raises a new question.
+answer into `message.md`, the log and the plans, and where it replaces a line of `brief.md` or
+`validation.md`, change that line too: later steps read them. A unit whose design it
+changes goes through `plan` again. After a correction show only what changed because of
+it, and start unless that raises a new question.
 
 On the yes do what `decompose` does after its own ("After the yes"), with every task
 file set to `planned` in the same commit.
@@ -141,17 +178,19 @@ the message comes only when it has something to ask. Without one, set the file t
 Have `run` done for every unit whose dependencies are merged, each in a worktree of its
 own, at once where the plan says they are parallel. When a worker returns:
 
-- **At `review`**: read its result, run the unit's verification yourself with the output
-  sent to a file, look only at what failed, merge the branch as `status` does, and remove
-  the worktree and the branch. After the unit named in **Joined after**, do what "To see
-  it" says before you go on.
-- **With a note**: this is `replan`. A subagent reads the note, the plans and the code and
-  returns what it proposes and which conditions of Step 2 hold for it, if any. You
-  decide, or ask the user; then it edits `plan.md` and the task files and closes the note
-  in the journal. One at a time, since they all edit `plan.md`. A unit whose design
-  changes goes through `plan` again. Then tell the worker, and every other one whose unit
-  the change touches, what `replan` says to tell it; a unit that has not taken the change
-  in is not merged. A change to code that is already merged is a new unit.
+- **At `review`**: read its result. Run the unit's verification yourself with the output
+  sent to a file, look only at what failed, merge the branch as `status` does, with the
+  lines for the log, those under **Decided without asking** included, and remove the
+  worktree and the branch. After the unit named in **Joined after**, do what "To see it"
+  says before you go on.
+- **With a note**: this is `replan`. A subagent reads the note, the plans and the code
+  and returns what it proposes and which conditions of Step 2 hold for it, if any. You
+  decide, or ask the user; then it edits `plan.md`, the task files and, as in Step 2, a
+  line of `brief.md` or `validation.md` that the answer replaces, and closes the note in
+  the journal. One at a time, since they all edit `plan.md`. A unit whose design changes
+  goes through `plan` again. Then tell the worker, and every other one whose unit the
+  change touches, what `replan` says to tell it; a unit that has not taken the change in
+  is not merged. A change to code that is already merged is a new unit.
 
 The user is asked first, in this chat, whenever a condition of Step 2 holds for what
 came up. Most often it is one of two:
@@ -184,8 +223,9 @@ Then end with one message:
 ## Called again, or compacted
 
 Everything this session has to know is in the files: the plans, the statuses, the notes,
-the journal. When its context was compacted, read `common.md` and the glossary again and
-go on from the files, not from memory; the workers that are still running are yours.
+the journal, `message.md`, the log. When its context was compacted, read `common.md` and the
+glossary again and go on from the files, not from memory; the workers that are still
+running are yours.
 
 When the user calls you again, a `plan.md` that is not committed on the feature branch
 never got the yes: plan the units that have no task file and go to Step 2.
@@ -196,7 +236,7 @@ how to find them). Then build the units that are not `done`, the ones that `repl
 
 - no task file, `draft` or `needs_replan`: planned first;
 - `in_progress`: ask whether the user has it open in a `run` of their own. If not, it goes
-  on in the worktree that holds its branch, with the feature branch merged into it;
+  on in the worktree that holds its branch;
 - `review`: verified and merged. When its result has no **Review** section, the user built
   it with `run`: ask first.
 

@@ -55,7 +55,9 @@ included: a plan changed straight from chat keeps no record of why it moved.
      there, and a second edit on the feature branch conflicts at the merge.
 5. Close the note in the journal, not in the note file: append to **Journal** in
    `plan.md` the date, the note's file name and the decision. That line is what makes
-   the note resolved. Commit on the feature branch.
+   the note resolved. Commit on the feature branch, and add the `note` line to the log
+   (common.md, "The log"); a subagent of `dispatch` leaves that to the session that
+   started it.
 6. If a worker is waiting, tell the user what to say to that session: "the plan is updated:
    merge `feature/<slug>` into the task branch, reread tasks/T<n>.md and continue". The
    worker merges the feature branch into its task branch to receive the change.
@@ -86,8 +88,8 @@ status stays as it is; only a change that regroups the parts sends the task back
 user's words, may say something that would be true of the next task as well. After the
 note is settled, offer it as a standing remark (common.md, "Standing remarks"): the
 rule, the file, the scope, and a yes for each. Commit what was approved on the feature
-branch. The change of the plan and the rule are two questions; do not fold them into
-one yes.
+branch, and add each answer to the log as a `rule` line. The change of the plan and the
+rule are two questions; do not fold them into one yes.
 
 A note that proposes new scope is a `brief.md` question, not a plan edit. Say so and
 offer `/stepwise:understand` for that piece under a separate slug.
