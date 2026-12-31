@@ -57,6 +57,7 @@ start the next step on your own.
 | `/stepwise:status <slug>` | master | status table, merges of tasks waiting at review |
 | `/stepwise:replan <slug>` | master | plan changes from workers' notes and the user's remarks |
 | `/stepwise:finish <slug>` | master | verification, whole review, design doc, PR |
+| `/stepwise:retro [slug]` | any, at any time | rules for the project, from the logs of its tasks |
 
 When a step's input is missing (no `brief.md` for `validate`, no `plan.md` for `plan`),
 say which file is missing and which command produces it. Do not improvise the missing
@@ -126,6 +127,7 @@ read with three things in mind for `dispatch`:
      report at the end goes into a file of its own, `tasks/T<n>.result.md`, which
      nobody else edits. `done` is set at the merge, by whoever merges: the worker or
      `status`.
+   - `message.md`: written only by the session that runs `dispatch`.
    - An implementer who finds a plan wrong stops and asks; it does not reinterpret.
 6. **Workers never edit `plan.md`.** Several units may run in parallel on separate
    branches; a shared file edited by all of them is a merge conflict. A worker touches
@@ -334,8 +336,8 @@ merging; then `status` does it.
 
 ## Artifacts
 
-Everything lives in the project repository, on the feature branch, so any session or
-worktree can read it:
+Everything but the log lives in the project repository, on the feature branch, so any
+session or worktree can read it:
 
 ```
 docs/stepwise/<slug>/
@@ -344,8 +346,10 @@ docs/stepwise/<slug>/
   graph.md          decompose: who relies on what; deleted when plan.md is written
   plan.md           decompose: context, root decisions with their diagram, units with contracts and essence criteria, order, log
   tasks/T1.md …     plan: one approved plan per unit: the part for approval, then parts, full criteria, stops
-  tasks/T1.result.md …  run: what was built, deviations, unplanned stops, what to read
+  tasks/T1.result.md …  run: what was built, deviations, unplanned stops, what to read, lines for the log
+  message.md        dispatch: the message the user approved and their answers, word for word
   feedback/*.md     notes for replan: from workers, from planners, from the user's remarks
+docs/stepwise/<slug>.journal.jsonl   the log, for agents; not in git, stays when the directory is deleted
 ```
 
 **Where the current copy is.** The feature branch holds the plan files. A worker
@@ -379,6 +383,71 @@ ask before changing anything in it.
 Looking into `docs/stepwise/` for state and `docs/glossary.md` for vocabulary is allowed in
 every step, including `understand`. Those are not the code.
 
+## The log
+
+`docs/stepwise/<slug>.journal.jsonl` lies next to the directory of the task and not in it:
+`finish` deletes the directory, and the log stays. The user does not read it. It is for
+an agent that looks over the tasks of this project for what keeps going wrong, so that it
+becomes a rule of the project ("Standing remarks").
+
+The log is not in git: the rules that come out of it are. It lies in the main checkout
+(the first line of `git worktree list`), also when you work in another worktree, which
+is removed one day. Before the first line is written, `docs/stepwise/.gitignore` there
+has to hold `/*.journal.jsonl` and `/.gitignore`: with these two lines git sees neither the logs
+nor that file. On another machine the log starts empty: what the user approved is in the
+files of the task, but friction is met again and findings are sorted again.
+
+One event is one line, one JSON object:
+
+```json
+{"date":"2026-12-30","units":["T2"],"kind":"question","what":"which discount wins when two match","advice":"the larger one","said":"yes","outcome":"as_advised"}
+{"date":"2026-12-30","units":["T3"],"kind":"decision","id":"d4","what":"what to store when a discount is refused","chosen":"only the fact","options":["only the fact","the fact and the reason"],"basis":"brief.md, criterion 3: a refused discount is visible in the order","why_not_asked":"the criterion already says what has to be visible"}
+{"date":"2026-12-30","units":["T3"],"kind":"correction","of":"d4","what":"a refusal was stored without its reason","said":"support asks for the reason","change":"the reason is stored too","after_yes":true}
+{"date":"2026-12-30","units":["T1"],"kind":"friction","what":"the linter fails on untouched code","instead":"compared with its output before the change"}
+{"date":"2026-12-30","units":["T1"],"kind":"review","what":"the test passes with no rules loaded","answer":"fixed; the worker decided"}
+{"date":"2026-12-30","kind":"rule","what":"Compare the linter with its output before the change","said":"no, we will repair it","outcome":"refused"}
+```
+
+| `kind` | What it is | Its own keys | Written by |
+|---|---|---|---|
+| `question` | an answer of the user to a question | `advice`, `said`, `outcome`: `as_advised`, `left_to_agent`, `changed` or `error`; `change`, what was decided when it is not the advice | `dispatch` |
+| `decision` | a choice made without asking the user; a finding they were not told about is one too | `id`, `chosen`, `options`, `basis`, `why_not_asked` | `dispatch` |
+| `correction` | something the user corrected unasked, or a remark of theirs that holds beyond the task | `of`, the `id` of the decision it corrects, when there is one; `said`, `change`; `after_yes`, in `dispatch` | `dispatch`; from a result file, whoever merges the unit |
+| `friction`, `deviation`, `stop`, `review` | what cost work, and what the result file of a unit says | `instead` for friction: what worked, or `null`; `answer` for the others: how it ended and, when the file says it, who decided: the user in their words or the agent | whoever merges the unit; friction met in the main checkout, whoever met it, but a subagent returns it to the session that started it |
+| `note` | a feedback note | `answer`, as above | whoever closes it |
+| `rule` | a rule the user was offered | `said`, `outcome`: `accepted` or `refused` | whoever offered it, into `docs/stepwise/retro.journal.jsonl` |
+
+Every line has `date`, the day it is written, `kind` and `what`, and `units` unless it
+concerns the whole task. An event that fits two kinds is still one line, and what is not
+about the task is friction.
+
+A **decision** is written when it is made:
+
+- `options`: what there was to choose from, the chosen one included. For a finding
+  `chosen` is what is done about it, and `options` may be left out;
+- `basis`: what settles it, as the glossary says under "Not sure": the line of the
+  document, the place in the code, or why every option gives the same. For a fact about
+  the code or a tool it may be the check that will show it;
+- `why_not_asked`: the reason you did not ask, in one plain sentence. When it is the same
+  as `basis`, say that; do not look for a better one.
+
+The keys, the kinds and the outcomes stay in English in any language, the rest is in the
+language of the user. Put the user's words in as they were said, and no keys, passwords
+or tokens. Only add lines at the end, never rewrite one, and check that what you added
+parses as JSON. Look first whether the event is there already: a stop or a remark that
+became a note is one event, and a unit can be merged at the second try. What a worker
+knows goes into its result file, and the lines are added at the merge, by whoever merges.
+The log never stops the work: when it cannot be written, say so and go on.
+
+**Friction** is what cost work and is not about the task: a command that fails whatever
+you change; a tool that is missing, refused or of another version; a file that is not
+where a text says it is; an instruction of the project, of this plugin or of whoever
+started you that is wrong or reads two ways; a session cut off in the middle. A failing
+test of your own code is not friction. Neither is a mistake in the plan: that is a
+deviation or a note. Write it down in a task that went well too: the way around it is
+known only to your session, and the next one starts by looking for it again. Do not go
+looking for friction, and do not repair it on the way.
+
 ## Standing remarks
 
 Some of what the user says during a task holds beyond it: "we never store a derived
@@ -394,9 +463,10 @@ There are three kinds, each with its place:
   of the repository has a `.claude/rules/` of its own, write there.
 - **About how this workflow should run in this project.** Into
   `.claude/rules/stepwise.md`, the file every step reads after this one.
-- **About the plugin itself**, not about this project. Into
-  `.claude/stepwise-feedback.md`, a plain list for whoever maintains the plugin. It is
-  not a rule and no step reads it.
+- **About the plugin itself**, not about this project. When a rule here can get round
+  it, that rule goes into `.claude/rules/stepwise.md` and works from the next task on.
+  What no rule here can get round goes into `.claude/stepwise-feedback.md`, a plain list
+  for whoever maintains the plugin. It is not a rule and no step reads it.
 
 Nothing is written silently. Show every remark with three things: the rule in one or
 two sentences, the file it goes to, and its scope. Ask about each one separately, and
@@ -414,4 +484,4 @@ Before you propose, read the rules that are already there. A remark the project
 already has as a rule is not written again. One that contradicts an existing rule is
 shown next to it, and the user decides which holds.
 
-`replan` and `finish` collect these remarks; the other steps do not write rules.
+`replan` and `retro` collect these remarks; the other steps do not write rules.

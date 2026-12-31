@@ -50,11 +50,11 @@ depends on in `plan.md`), ask: "Merge T2 into `feature/<slug>`?" On the yes:
 git merge --no-ff stepwise/<slug>/T2 -m "Merge T2: <name>"
 ```
 
-The merge brings the worker's copy of the task file, with `status: review`. Set
-`status: done` in `tasks/T2.md`, commit, and report the merge commit. Offer
-to delete the merged task branch (`git branch -d`) only when no worktree has it
-checked out (`git worktree list`): while one does, git refuses, and that worktree is
-the user's to remove first.
+The merge brings the worker's copy of the task file, with `status: review`. Set `status:
+done` in `tasks/T2.md`, commit, add the lines of its result to the log (common.md, "The
+log"), and report the merge commit. Offer to delete the merged task branch (`git branch
+-d`) only when no worktree has it checked out (`git worktree list`): while one does, git
+refuses, and that worktree is the user's to remove first.
 
 A merge conflict is not yours to resolve silently. Show the conflicting files, say
 which tasks touched them, and ask whether to resolve here or send the task back

@@ -205,7 +205,7 @@ Minor style findings get one line each, five at most.
 Write the result to `docs/stepwise/<slug>/tasks/T<n>.result.md`, set `status: review`,
 commit both, and end with the same text in chat: a summary the user can read without
 the diff. The file is what the master session has once this session is gone; `finish`
-writes the PR description and the retro from it. It is yours alone: nobody else edits
+writes the PR description from it. It is yours alone: nobody else edits
 it, and in the task file you still change nothing but the status.
 
 > **T3 is ready.** Branch `stepwise/<slug>/T3`, <k> commits.
@@ -231,7 +231,10 @@ it, and in the task file you still change nothing but the status.
 > 3. **Do not merge**: status `review`, we merge later through `/stepwise:status`.
 
 The result file holds the summary down to "The tests are enough for"; the question about
-the branch is for the chat only.
+the branch is for the chat only. Below the summary the file has one part that the chat
+does not get, **For the log** (common.md, "The log"): the friction with what worked
+instead, the findings of the review with what the user chose to fix, and what the user
+corrected on the way, in their words; or none.
 
 Merging does not require switching branches. You are usually in a worktree while the
 feature branch is checked out in the main checkout; git can run the merge there
@@ -244,7 +247,8 @@ git -C <main> merge --no-ff stepwise/<slug>/T<n> -m "Merge T<n>: <name>"
 ```
 
 Set `status: done` in the task file through the same `git -C <main>` (edit the file
-under `<main>`, commit there), and report the merge commit.
+under `<main>`, commit there), add the lines of your result to the log (common.md, "The
+log"), and report the merge commit.
 
 When the main checkout is on another branch and the feature branch is checked out
 nowhere, check it out in this worktree, merge here, and switch back to the task branch

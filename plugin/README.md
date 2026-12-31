@@ -1,7 +1,7 @@
 # stepwise
 
 A plugin for medium and large tasks, where you need to correct the agent before it
-drifts and do not want to review a thousand lines at once. Nine explicit commands and
+drifts and do not want to review a thousand lines at once. Ten explicit commands and
 two paths: approve every step, or approve one message and get the whole task built.
 
 ## Why
@@ -158,6 +158,12 @@ document, a place in the code, or that every option gives you the same result. Y
 answer in the same chat; it brings the plans in line and goes on, with no `replan` to
 type.
 
+What went on without you is not lost. `message.md` keeps the message you approved and
+your answers. The log keeps the rest for agents: what your answers changed, every
+decision you were not asked about, with its options, what it rests on and why you were
+not asked, and what got in the way of the work. You do not have to read it; see "Remarks
+that outlive a task".
+
 Each unit gets one review with a fresh context, and its worker decides what to fix; the
 findings and the answers are in the unit's result file. The plans and the results are
 the same files as on the manual path, so you can read them when something goes wrong,
@@ -169,8 +175,9 @@ Back in the master session:
 ```
 /stepwise:status <slug>             status table, merging the tasks that wait at review
 /stepwise:replan <slug>             going through workers' notes and your remarks, plan changes with permission
-/stepwise:finish <slug>             check of the whole, review of the whole, standing remarks, design doc, PR;
+/stepwise:finish <slug>             check of the whole, review of the whole, design doc, PR;
                                     add --keep-plans to leave the plan directory in place
+/stepwise:retro [slug]              at any time: rules for the project, from the logs of its tasks
 ```
 
 Only `understand` can trigger by itself, on phrases like "let's plan this". The other
@@ -250,15 +257,17 @@ once a unit is verified. One feature branch goes to the trunk, through a PR in `
 ```
 docs/stepwise/<slug>/
   brief.md  validation.md  plan.md  tasks/T1.md  tasks/T1.result.md …  feedback/*.md
+  message.md (only when dispatch was used)
+docs/stepwise/<slug>.journal.jsonl (not in git)
 ```
 
 Working material on the feature branch. Workers do not touch `plan.md`: they change only
 the status in their own `tasks/T<n>.md`, write the result to `tasks/T<n>.result.md`
-(what was done, deviations, unplanned stops, what to read line by line) and add files to
-`feedback/`, all on the branch of their task. Until that branch is merged, the current
-status and notes are read from it. A note is closed when the journal in `plan.md` has a
-line with its name and the decision. `finish` compiles the brief, the decisions, the
-design and the criteria with their test names into one design document,
+(what was done, deviations, unplanned stops, what to read line by line, what goes to the
+log) and add files to `feedback/`, all on the branch of their task. Until that branch is
+merged, the current status and notes are read from it. A note is closed when the journal
+in `plan.md` has a line with its name and the decision. `finish` compiles the brief, the
+decisions, the design and the criteria with their test names into one design document,
 `docs/specs/<slug>.md`, and deletes the directory. With `--keep-plans` the directory
 stays, marked as closed in the journal of `plan.md`.
 
@@ -268,14 +277,23 @@ file under `.claude/rules/`, for example: "stepwise keeps its working files in
 
 ## Remarks that outlive a task
 
-Part of what you say during a task is true of the next one too. `finish` and `replan`
-collect such remarks and offer to write them into the repository, so that you do not
-have to repeat them:
+Part of what you say during a task is true of the next one too. `replan` and `retro`
+offer to write such remarks into the repository, so that you do not have to repeat them.
+`retro` finds them in the logs, or takes one from you: `/stepwise:retro <your remark>`.
+They go:
 
 - about the project's code: into the project's rules under `.claude/rules/`;
 - about how stepwise should run in this project: into `.claude/rules/stepwise.md`,
   which every step reads at its start;
 - about the plugin itself: into `.claude/stepwise-feedback.md`, a plain list.
+
+Some of these you never have to say. Every task leaves a log,
+`docs/stepwise/<slug>.journal.jsonl`, one event a line, which stays when the plan
+directory is deleted. `/stepwise:retro` has an agent read the logs of all the tasks and
+offers up to five rules from them: a command that always fails and the way around it, a
+question you always answer the same way, a decision you had to correct. The logs are not
+in git and stay on your machine; what reaches the repository is the rules you said yes
+to.
 
 Nothing is written silently. Each remark is shown with its text, its file and its
 scope, and is written only after your "yes" to that remark. The scope is narrow by
@@ -288,7 +306,7 @@ Nothing goes into session memory.
 ```
 plugin/
   .claude-plugin/plugin.json
-  skills/{understand,validate,decompose,plan,run,dispatch,status,replan,finish}/SKILL.md
+  skills/{understand,validate,decompose,plan,run,dispatch,status,replan,finish,retro}/SKILL.md
   references/common.md        shared rules: units of attention, criteria, joining the parts, branches
   references/glossary.md      words that must mean the same to every agent; read by dispatch
 ```

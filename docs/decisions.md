@@ -537,3 +537,88 @@ units are final. An answer that adds a unit brings a second question. The test r
 the agent naming the strongest alternative honestly: a weak one turns a root decision into
 a detail. The candidates left as details are listed in `graph.md` with the reason, and
 that list is gone once `plan.md` is written.
+
+## D21. Every task leaves a log for agents
+
+accepted · in the plugin since 0.8.0 · recorded 2026-12-30
+
+**Decision.** `docs/stepwise/<slug>.journal.jsonl` keeps one event a line: the answers
+of the user and what each changed; every decision they were not asked about, with its
+options, what it rests on and why they were not asked; their corrections, each with the
+decision it corrects; friction (what cost work and is not about the task, with the way
+around it), and the deviations, stops, review findings and notes of the units.
+
+A worker puts what it knows into its result file, and whoever merges the unit adds the
+lines: from a worktree a session cannot be counted on to write to the main checkout.
+`dispatch` adds what only its session knows. One event is one line, whoever comes to it
+first.
+
+The log lies outside the plan directory, and `finish` does not delete it. It is not in
+git: it stays in the main checkout, hidden by a `.gitignore` next to it that hides
+itself as well, so that nothing of the project's own is edited for it. It is not meant
+for the user, and no message shows it.
+
+`dispatch` also keeps `message.md` in the plan directory: the message the user approved
+and their answers, word for word. On its path the worker commits the findings of its
+review before it fixes anything, and a worker that takes over a unit does not ask for a
+second review.
+
+Nothing counts the lines or changes its behaviour because of them.
+
+**Replaces.** Nothing. It adds to D19.
+
+**Why.** With the approvals gone, so was the trace of what was decided without the user.
+What they approve in the message binds every later step, and the message itself was only
+in the chat: a session that went on after a break could not know what it had said. A
+finding could reach the main session and go no further, with nothing to show that it had
+been dropped. A review was lost when its worker was cut off, and the unit was reviewed
+again, against D1. What the session learned about the machine was passed on by hand in
+the prompts of the workers and was gone after the task.
+
+The log is JSON lines because its reader is an agent: a line is added without reading
+the file, a broken line spoils only itself, and the logs of all the tasks are searched
+at once. It is not under `.claude/`, where every write asks for permission. It is not in
+git because it is raw material with the user's words in it, and colleagues need the rule
+and not the way to it. The message is a file of its own, in git: it is long, the steps
+read it whole, and a session on another machine cannot go on without it.
+
+An early draft asked, for a decision, which reason to ask came closest and why it did
+not hold. Every line then had such a reason, plausible and made for the line. The plain
+reason is asked for instead.
+
+**Cost.** The logs belong to one machine: a new clone starts without them, and two
+people on one project each have their own. More to do for a session that has to stay
+light. The reason for a decision is the one the agent gives itself, and a choice it did
+not notice as a choice is not in the log. On the manual path the log has what the
+results and the notes say, and not what the user corrected while a plan was being
+approved.
+
+## D22. Looking for rules is a command of its own
+
+accepted · in the plugin since 0.8.0 · recorded 2026-12-30
+
+**Decision.** `/stepwise:retro` reads the logs of all the tasks of the project through a
+subagent and offers at most five rules, each through its own yes. It stands outside the
+pipeline and is started when the user wants it. The rules are left uncommitted until
+they ask.
+
+`finish` no longer looks back at the cut and collects no remarks: it checks the whole,
+has it reviewed, writes the design document and opens the PR. `replan` collects remarks
+as before.
+
+A rule that gets round a fault of the plugin is a rule of the project, in
+`.claude/rules/stepwise.md`; the list of remarks on the plugin is left for what no such
+rule can help. A line of the project's rules settles a choice in the sense of the
+glossary, so a question the user always answers the same way can stop being asked.
+
+**Replaces.** The part of D12 that has `finish` collect standing remarks and commit the
+approved ones before the PR. The gate, the scope and the places of D12 stay.
+
+**Why.** `finish` was the longest step to read, and the look back stood between the user
+and the PR. It saw one task, and one task seldom shows what is a rule: a question that
+never changes anything and an obstacle that keeps coming back are seen over several.
+
+**Cost.** One more command, which the user has to remember; `finish` names it at its
+end. The rules no longer reach the trunk with the PR of the task they come from. A
+remark the user makes in the chat of `finish` is not collected, unless they give it to
+`retro`.
